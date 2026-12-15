@@ -13,6 +13,7 @@
   },
   "include": [
     "scripts/**/*.ts",
-    "reference/**/*.ts"
+    "reference/**/*.ts",
+    "server/**/*.ts"
   ]
 }

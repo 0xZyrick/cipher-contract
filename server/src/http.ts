@@ -1,0 +1,117 @@
+// HTTP API. The match token (a random secret made at POST /v1/matches) is the only credential for now.
+//
+//   POST /v1/matches              { address, playerRoot, playerLeaves[16] } -> { token, botRoot, botLeaves, signature }
+//   POST /v1/matches/:t/started   { matchId }            after start_match is confirmed onchain
+//   GET  /v1/matches/:t                                  public state (hidden ranks never included)
+//   POST /v1/matches/:t/move      { from, to, reveal? }  reveal = { index, rank, salt } of the moving piece
+//   POST /v1/matches/:t/reveal    { index, rank, salt }  answers a bot attack ("pending")
+//   POST /v1/matches/:t/pinned    { army }               "I have no legal move"
+//   POST /v1/matches/:t/finish    { army }               -> settle_match calldata, signed by the bot
+import { randomBytes } from "node:crypto";
+import http from "node:http";
+import { bindChain, createMatch, finish, playerMove, playerPinned, playerReveal, publicView } from "./match.js";
+import type { Chain } from "./chain.js";
+import type { Store } from "./store.js";
+import { ApiError, type Ctx, type MatchState, type Outcome } from "./types.js";
+
+export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[] }
+
+const MAX_BODY = 64 * 1024;
+
+async function readJson(req: http.IncomingMessage): Promise<any> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const c of req) {
+    size += (c as Buffer).length;
+    if (size > MAX_BODY) throw new ApiError(413, "body too large");
+    chunks.push(c as Buffer);
+  }
+  if (!size) return {};
+  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw new ApiError(400, "body is not JSON"); }
+}
+
+export function createHandler({ store, chain, ctx, corsOrigins }: Deps): http.RequestListener {
+  const send = (res: http.ServerResponse, status: number, body: unknown) => {
+    res.writeHead(status, { "content-type": "application/json" });
+    res.end(JSON.stringify(body));
+  };
+  const load = (token: string): MatchState => {
+    const m = store.get(token);
+    if (!m) throw new ApiError(404, "no such match");
+    return m;
+  };
+  const answer = (m: MatchState, o: Outcome) => {
+    store.put(m);
+    return { events: o.events, pending: o.pending, over: o.over, stalled: !!o.stalled, state: publicView(m) };
+  };
+
+  return async (req, res) => {
+    const origin = req.headers.origin;
+    if (origin && corsOrigins.includes(origin)) {
+      res.setHeader("access-control-allow-origin", origin);
+      res.setHeader("vary", "origin");
+      res.setHeader("access-control-allow-headers", "content-type");
+      res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+    }
+    if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
+
+    try {
+      const path = new URL(req.url ?? "/", "http://x").pathname;
+      if (req.method === "GET" && path === "/health") return send(res, 200, { ok: true });
+      if (req.method === "POST" && path === "/v1/matches") {
+        const b = await readJson(req);
+        const token = randomBytes(24).toString("hex");
+        const { state, botRoot, botLeaves, signature } = createMatch(ctx, token, b.address, b.playerRoot, b.playerLeaves);
+        store.put(state);
+        return send(res, 201, { token, botRoot, botLeaves, signature, chainId: ctx.chainId, game: ctx.game });
+      }
+      const r = /^\/v1\/matches\/([0-9a-f]{48})(?:\/(started|move|reveal|pinned|finish))?$/.exec(path);
+      if (!r) throw new ApiError(404, "not found");
+      const [, token, action] = r as unknown as [string, string, string | undefined];
+
+      if (req.method === "GET" && !action) return send(res, 200, publicView(load(token)));
+      if (req.method !== "POST" || !action) throw new ApiError(405, "method not allowed");
+      const b = await readJson(req);
+
+      if (action === "started") {
+        load(token);
+        if (!Number.isInteger(b.matchId) || b.matchId < 1) throw new ApiError(400, "matchId must be a positive integer");
+        const onchain = await chain.getMatch(b.matchId);
+        const m = load(token); // reload: the state may have changed while we waited for the chain
+        bindChain(m, b.matchId, onchain);
+        try { store.put(m); } catch { throw new ApiError(409, "that onchain match is already linked to another game"); }
+        return send(res, 200, { ok: true, deadline: m.deadline, state: publicView(m) });
+      }
+
+      const m = load(token);
+      if (action === "move") return send(res, 200, answer(m, playerMove(m, ctx, b.from, b.to, b.reveal)));
+      if (action === "reveal") return send(res, 200, answer(m, playerReveal(m, ctx, b)));
+      if (action === "pinned") return send(res, 200, answer(m, playerPinned(m, ctx, b.army)));
+      const result = finish(m, ctx, b.army);
+      store.put(m);
+      return send(res, 200, result);
+    } catch (e: any) {
+      if (e instanceof ApiError) return send(res, e.status, { error: e.message, ...e.extra });
+      console.error(e);
+      return send(res, 500, { error: "internal error" });
+    }
+  };
+}
+
+/** Records a loss for matches whose deadline passed. Anyone may call claim_timeout; the server does it so lapsed games do not stay open. */
+export async function sweepOnce(store: Store, chain: Chain): Promise<number> {
+  let claimed = 0;
+  const now = await chain.now();
+  for (const { token, matchId } of store.lapsed(now)) {
+    try {
+      const m = await chain.getMatch(matchId);
+      if (m.status !== 0) { store.markDone(token); continue; }
+      if (now > m.deadline && chain.claimTimeout) {
+        await chain.claimTimeout(matchId);
+        store.markDone(token);
+        claimed++;
+      }
+    } catch (e) { console.error(`sweep: match ${matchId}:`, e); }
+  }
+  return claimed;
+}

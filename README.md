@@ -92,5 +92,4 @@ From `Cipher_Field_Command (1).html`, with the changes agreed since:
   deadline. For now the owner can `void_match`, which removes the loss but does not award a win.
 - **Changing the owner.** The owner is fixed at deploy.
 - Tactical Orders, the Marshal's second-kill peek (display only), the other four missions.
-- The match server and client. The server must wait for `start_match` to be confirmed before playing, use
-  full-width random salts, and re-sign open matches after a key change.
+- The client. The match server is in `server/` (see `server/README.md`); it waits for `start_match` to be confirmed before playing, uses full-width random salts, and signs each game when it ends, so a key change needs no re-signing.

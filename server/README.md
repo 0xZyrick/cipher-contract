@@ -1,0 +1,56 @@
+# Cipher match server (Phase 3)
+
+Plays the bot. The bot's army and AI live here, not in the browser. The server commits to the bot army before the game
+(the contract checks that), reveals a bot piece only when it clashes or makes a long move, and signs the finished game
+only after it has replayed it with the contract's rules.
+
+    npm install
+    npm run test:server      # 9 tests, 40 full games, no chain needed
+    starknet-devnet --seed 0 # second terminal
+    npm run build && npm run e2e:server   # real contract: start, play, settle, lapse, tamper
+
+Needs Node 22.13+ (it uses the built-in `node:sqlite`).
+
+## Run it on Sepolia
+
+After `npm run deploy:sepolia` (same `.env`, with `BOT_PRIVATE_KEY`):
+
+    npm run server
+
+It refuses to start if `BOT_PRIVATE_KEY` is not the key the contract holds. Without `SWEEPER_*` or `DEPLOYER_*` it cannot
+call `claim_timeout`, so lapsed matches stay open until someone else does.
+
+## One match
+
+| Step | Who | Call |
+|---|---|---|
+| 1 | browser | makes 16 random salts, hashes the army: leaf i = poseidon(i, rank, salt), root = poseidon(leaves) |
+| 2 | browser -> server | `POST /v1/matches` `{address, playerRoot, playerLeaves}` -> `{token, botRoot, botLeaves, signature}`. Check poseidon(botLeaves) = botRoot |
+| 3 | player account | `start_match(playerRoot, botRoot, r, s)` onchain |
+| 4 | browser -> server | `POST /v1/matches/:token/started` `{matchId}`. The server reads the chain and plays only if it matches |
+| 5 | loop | `POST .../move` `{from, to, reveal?}`; if the response has `pending`, `POST .../reveal` `{index, rank, salt}` |
+| 6 | browser -> server | `POST .../finish` `{army}` -> `{calldata, botArmy, signature, winner}` |
+| 7 | player account | `settle_match(...calldata)` onchain |
+
+Reveal rules: a clash, or any move that is not one orthogonal step, needs `reveal = {index, rank, salt}` of the moving
+piece (the server answers 428 if it is missing and 400 if it does not hash to your committed leaf). When the bot attacks a
+hidden piece, the response has `pending` and the bot piece stays hidden until you reveal yours. A response event of
+type `clash` or `move` with a `piece` carries `{index, rank, salt}` of the bot piece: verify it against `botLeaves`.
+Event `spot` is the Marshal's peek (display only). No legal move: `POST .../pinned {army}`.
+
+`GET /v1/matches/:token` returns the public state, for reconnecting.
+
+## What it protects, and what it does not
+
+- The bot never sees a player rank the player did not reveal, and the player never sees a bot rank before a clash.
+- A player who moves a Bomb or an HQ, or builds an illegal army, is not caught while playing (the server cannot see it).
+  `finish` replays everything and refuses to sign, so the contract never records a win. Same for a false reveal.
+- A game that reaches 1000 moves (the contract's limit) stops. The owner can `void_match` it.
+- Matches are saved after every call (SQLite), so a restart loses nothing. Run one server per database.
+- A lapsed match is recorded as a loss by the server (`claim_timeout`, checked every minute).
+
+## Not built yet
+
+- Who is calling: the match token is the only credential. Phase 4 ties it to the login.
+- Rate limits, and a cap on open matches per address.
+- Other missions, Tactical Orders, campaign (they stay in the browser).

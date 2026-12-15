@@ -9,8 +9,17 @@
     "measure": "tsx scripts/measure.ts",
     "deploy:sepolia": "tsx scripts/deploy.ts",
     "smoke:sepolia": "tsx scripts/smoke.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "server": "tsx server/src/index.ts",
+    "test:server": "tsx --test server/test/*.test.ts",
+    "e2e:server": "tsx server/test/devnet.e2e.ts"
   },
-  "dependencies": { "starknet": "^8.9.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.19.0", "typescript": "^5.6.0" }
+  "dependencies": {
+    "starknet": "^8.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
 }
