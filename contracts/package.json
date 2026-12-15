@@ -1,0 +1,16 @@
+{
+  "name": "cipher-field-command",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen:vectors": "tsx reference/gen-vectors.ts",
+    "build": "cd contracts/cipher_game && scarb build",
+    "test": "cd contracts/cipher_game && scarb test",
+    "measure": "tsx scripts/measure.ts",
+    "deploy:sepolia": "tsx scripts/deploy.ts",
+    "smoke:sepolia": "tsx scripts/smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "starknet": "^8.9.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.19.0", "typescript": "^5.6.0" }
+}
