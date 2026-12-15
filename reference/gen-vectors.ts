@@ -1,4 +1,4 @@
-// Writes contracts/cipher_game/src/vectors.cairo: games decided by the TS engine, replayed by Cairo.
+// Writes contracts/src/vectors.cairo: games decided by the TS engine, replayed by Cairo.
 import fs from "node:fs";
 import { armyRoot, pack } from "./engine.js";
 import { generate } from "./generate.js";
@@ -30,5 +30,5 @@ for (const [name, a] of [["home", sample.home], ["away", sample.away]] as const)
 out += `\npub const SAMPLE_MOVES: u32 = ${sample.moves.length};\npub const SAMPLE_WINNER: u8 = ${sample.winner};\n`;
 out += `\npub fn sample_moves() -> Span<u128> {\n    ${span(pack(sample.moves))}\n}\n`;
 
-fs.writeFileSync(new URL("../contracts/cipher_game/src/vectors.cairo", import.meta.url), out);
+fs.writeFileSync(new URL("../contracts/src/vectors.cairo", import.meta.url), out);
 console.log(`wrote ${cases.length} vectors`);

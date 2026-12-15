@@ -10,7 +10,7 @@ const ARMY_TAG = "0x4349504845525f41524d59";
 const GAME_TAG = "0x4349504845525f47414d45";
 
 export const artifact = (kind: "contract_class" | "compiled_contract_class") =>
-  json.parse(fs.readFileSync(new URL(`../contracts/cipher_game/target/dev/cipher_game_CipherGame.${kind}.json`, import.meta.url), "utf8"));
+  json.parse(fs.readFileSync(new URL(`../contracts/target/dev/cipher_game_CipherGame.${kind}.json`, import.meta.url), "utf8"));
 
 export async function declareAndDeploy(account: Account, provider: RpcProvider, owner: string, botKey: string, matchSeconds: number) {
   const declared = await account.declareIfNot({ contract: artifact("contract_class"), casm: artifact("compiled_contract_class") });

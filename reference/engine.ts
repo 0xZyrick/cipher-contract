@@ -1,4 +1,4 @@
-// TypeScript mirror of contracts/cipher_game/src/rules.cairo, the rules for the app and the bot.
+// TypeScript mirror of contracts/src/rules.cairo, the rules for the app and the bot.
 import { hash } from "starknet";
 
 export const HQ = 0, SPY = 1, SCOUT = 2, MINER = 3, GENERAL = 8, MARSHAL = 10, BOMB = 11;

@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "gen:vectors": "tsx reference/gen-vectors.ts",
-    "build": "cd contracts/cipher_game && scarb build",
-    "test": "cd contracts/cipher_game && scarb test",
+    "build": "cd contracts && scarb build",
+    "test": "cd contracts && scarb test",
     "measure": "tsx scripts/measure.ts",
     "deploy:sepolia": "tsx scripts/deploy.ts",
     "smoke:sepolia": "tsx scripts/smoke.ts",
