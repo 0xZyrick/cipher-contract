@@ -1,6 +1,7 @@
-// HTTP API. The match token (a random secret made at POST /v1/matches) is the only credential for now.
+// HTTP API. Creating a match needs a Privy login (when switched on); after that the match token (a random secret) is the credential.
 //
 //   POST /v1/matches              { address, playerRoot, playerLeaves[16] } -> { token, botRoot, botLeaves, signature }
+//                                 needs `Authorization: Bearer <Privy access token>` when login is switched on
 //   POST /v1/matches/:t/started   { matchId }            after start_match is confirmed onchain
 //   GET  /v1/matches/:t                                  public state (hidden ranks never included)
 //   POST /v1/matches/:t/move      { from, to, reveal? }  reveal = { index, rank, salt } of the moving piece
@@ -10,11 +11,12 @@
 import { randomBytes } from "node:crypto";
 import http from "node:http";
 import { bindChain, createMatch, finish, playerMove, playerPinned, playerReveal, publicView } from "./match.js";
+import type { Auth } from "./auth.js";
 import type { Chain } from "./chain.js";
 import type { Store } from "./store.js";
 import { ApiError, type Ctx, type MatchState, type Outcome } from "./types.js";
 
-export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[] }
+export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[]; /** Absent: anyone may create a match (local tests only). */ auth?: Auth }
 
 const MAX_BODY = 64 * 1024;
 
@@ -30,7 +32,7 @@ async function readJson(req: http.IncomingMessage): Promise<any> {
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw new ApiError(400, "body is not JSON"); }
 }
 
-export function createHandler({ store, chain, ctx, corsOrigins }: Deps): http.RequestListener {
+export function createHandler({ store, chain, ctx, corsOrigins, auth }: Deps): http.RequestListener {
   const send = (res: http.ServerResponse, status: number, body: unknown) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
@@ -50,7 +52,7 @@ export function createHandler({ store, chain, ctx, corsOrigins }: Deps): http.Re
     if (origin && corsOrigins.includes(origin)) {
       res.setHeader("access-control-allow-origin", origin);
       res.setHeader("vary", "origin");
-      res.setHeader("access-control-allow-headers", "content-type");
+      res.setHeader("access-control-allow-headers", "content-type, authorization");
       res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
     }
     if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
@@ -60,8 +62,15 @@ export function createHandler({ store, chain, ctx, corsOrigins }: Deps): http.Re
       if (req.method === "GET" && path === "/health") return send(res, 200, { ok: true });
       if (req.method === "POST" && path === "/v1/matches") {
         const b = await readJson(req);
+        let userId: string | null = null;
+        if (auth) {
+          const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
+          if (!bearer) throw new ApiError(401, "sign in first");
+          try { userId = await auth.verify(bearer); } catch { throw new ApiError(401, "login expired or invalid, sign in again"); }
+        }
         const token = randomBytes(24).toString("hex");
         const { state, botRoot, botLeaves, signature } = createMatch(ctx, token, b.address, b.playerRoot, b.playerLeaves);
+        if (userId && !store.bindOwner(userId, state.address)) throw new ApiError(403, "this login belongs to a different Cipher account");
         store.put(state);
         return send(res, 201, { token, botRoot, botLeaves, signature, chainId: ctx.chainId, game: ctx.game });
       }

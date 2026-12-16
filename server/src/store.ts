@@ -11,6 +11,8 @@ export class Store {
     this.db.exec(`create table if not exists matches (
       token text primary key, match_id integer unique, address text not null, phase text not null,
       deadline integer, chain_done integer not null default 0, state text not null)`);
+    // which login owns which Starknet address (one each way)
+    this.db.exec("create table if not exists owners (user_id text primary key, address text not null unique)");
   }
   get(token: string): MatchState | null {
     const row = this.db.prepare("select state from matches where token = ?").get(token) as { state: string } | undefined;
@@ -26,5 +28,11 @@ export class Store {
     return this.db.prepare("select token, match_id as matchId from matches where match_id is not null and chain_done = 0 and deadline < ?").all(now) as any;
   }
   markDone(token: string) { this.db.prepare("update matches set chain_done = 1 where token = ?").run(token); }
+  /** Binds a login to an address the first time it is seen. Returns false if either side is already bound to something else. */
+  bindOwner(userId: string, address: string): boolean {
+    const row = this.db.prepare("select address from owners where user_id = ?").get(userId) as { address: string } | undefined;
+    if (row) return BigInt(row.address) === BigInt(address);
+    try { this.db.prepare("insert into owners (user_id, address) values (?, ?)").run(userId, address); return true; } catch { return false; }
+  }
   close() { this.db.close(); }
 }

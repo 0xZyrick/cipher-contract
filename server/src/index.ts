@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import { ec, RpcProvider } from "starknet";
+import { privyAuth } from "./auth.js";
 import { rpcChain } from "./chain.js";
 import { createHandler, sweepOnce } from "./http.js";
 import { Store } from "./store.js";
@@ -24,6 +25,12 @@ if (BigInt(onchainKey) !== BigInt(ec.starkCurve.getStarkKey(botKey))) {
   throw new Error("BOT_PRIVATE_KEY does not match the bot key set in the contract. Fix .env before starting.");
 }
 
+const privyId = process.env.PRIVY_APP_ID;
+const privyKey = process.env.PRIVY_VERIFICATION_KEY;
+if (!!privyId !== !!privyKey) throw new Error("Set both PRIVY_APP_ID and PRIVY_VERIFICATION_KEY in .env, or neither.");
+const auth = privyId && privyKey ? privyAuth(privyId, privyKey) : undefined;
+if (!auth) console.warn("WARNING: login check is OFF (no PRIVY_APP_ID). Anyone can create matches.");
+
 const store = new Store(process.env.DB_PATH ?? "cipher-matches.db");
 const handler = createHandler({
   store, chain,
@@ -33,6 +40,7 @@ const handler = createHandler({
     now: () => Math.floor(Date.now() / 1000),
     settleMargin: Number(process.env.SETTLE_MARGIN ?? 120),
   },
+  auth,
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173").split(",").map((s) => s.trim()),
 });
 const port = Number(process.env.PORT ?? 8790);
