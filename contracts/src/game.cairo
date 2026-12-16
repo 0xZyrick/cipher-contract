@@ -52,6 +52,8 @@ pub trait ICipherGame<T> {
     fn void_match(ref self: T, match_id: u64);
     /// Owner only. Signatures from the old key stop working at once, including for open matches.
     fn set_bot_key(ref self: T, bot_key: felt252);
+    /// Owner only. Replaces this contract's implementation class while preserving storage.
+    fn upgrade(ref self: T, new_class_hash: starknet::ClassHash);
     fn get_bot_key(self: @T) -> felt252;
     fn get_owner(self: @T) -> ContractAddress;
     fn get_match(self: @T, match_id: u64) -> GameMatch;
@@ -68,8 +70,10 @@ pub mod CipherGame {
         StoragePointerWriteAccess,
     };
     use starknet::{
-        ContractAddress, get_block_timestamp, get_caller_address, get_contract_address, get_tx_info,
+        ClassHash, ContractAddress, SyscallResultTrait, get_block_timestamp, get_caller_address,
+        get_contract_address, get_tx_info,
     };
+    use starknet::syscalls::replace_class_syscall;
     use crate::rules::{AWAY, HOME, army_root, legal_army, replay};
     use super::{ACTIVE, Army, BOT_WON, FORFEITED, GameMatch, PLAYER_WON, VOIDED};
 
@@ -208,6 +212,11 @@ pub mod CipherGame {
             assert(bot_key != 0, 'bot key not set');
             self.bot_key.write(bot_key);
             self.emit(BotKeyChanged { bot_key });
+        }
+
+        fn upgrade(ref self: ContractState, new_class_hash: ClassHash) {
+            self.only_owner();
+            replace_class_syscall(new_class_hash).unwrap_syscall();
         }
 
         fn get_bot_key(self: @ContractState) -> felt252 {

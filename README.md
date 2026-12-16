@@ -19,7 +19,9 @@ Starknet contract work for Cipher: one match against a bot, played offchain and 
     starknet-devnet --seed 0      # in a second terminal
     npm run measure
 
-Tests and `measure` need no key or funds. Nothing here has been deployed to Sepolia yet.
+Tests and `measure` need no key or funds.
+
+**Sepolia contract:** `0x6687b6dd5bdce0534ca8c2355906e3f0ce979babdceb4149f670472e2a843f3`
 
 ## Deploy to Sepolia
 
@@ -31,6 +33,11 @@ You need a funded Sepolia account. The `.env` names match the `game-wallet` repo
     npm run build
     npm run deploy:sepolia    # writes deployments/sepolia.json
     npm run smoke:sepolia     # success = ALL STEPS PASSED
+
+To replace the implementation after declaring a compatible new class:
+
+    npm run build
+    npm run upgrade:sepolia
 
 The first run adds `BOT_PRIVATE_KEY` to `.env`. Keep it: the match server signs with it. Never commit `.env`.
 If your tool manager insists on the Scarb in `.tool-versions`, 2.22.0 also builds and passes these tests.

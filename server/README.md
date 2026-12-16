@@ -13,6 +13,8 @@ Needs Node 22.13+ (it uses the built-in `node:sqlite`).
 
 ## Run it on Sepolia
 
+The deployed CipherGame contract is `0x6687b6dd5bdce0534ca8c2355906e3f0ce979babdceb4149f670472e2a843f3`.
+
 After `npm run deploy:sepolia` (same `.env`, with `BOT_PRIVATE_KEY`):
 
     npm run server

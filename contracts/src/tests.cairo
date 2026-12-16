@@ -326,6 +326,20 @@ fn a_player_cannot_change_the_bot_key() {
 }
 
 #[test]
+#[should_panic(expected: ('not the owner', 'ENTRYPOINT_FAILED'))]
+fn a_player_cannot_upgrade_the_contract() {
+    let game = setup();
+    game.upgrade(CipherGame::TEST_CLASS_HASH.try_into().unwrap());
+}
+
+#[test]
+fn the_owner_can_upgrade_the_contract() {
+    let game = setup();
+    set_contract_address(owner());
+    game.upgrade(CipherGame::TEST_CLASS_HASH.try_into().unwrap());
+}
+
+#[test]
 #[should_panic(expected: ('bad signature', 'ENTRYPOINT_FAILED'))]
 fn the_old_bot_key_stops_working() {
     let game = setup();

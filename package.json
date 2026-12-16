@@ -8,6 +8,7 @@
     "test": "cd contracts && scarb test",
     "measure": "tsx scripts/measure.ts",
     "deploy:sepolia": "tsx scripts/deploy.ts",
+    "upgrade:sepolia": "tsx scripts/upgrade.ts",
     "smoke:sepolia": "tsx scripts/smoke.ts",
     "typecheck": "tsc --noEmit",
     "server": "tsx server/src/index.ts",
