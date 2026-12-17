@@ -2,344 +2,1040 @@
 use crate::rules::{army_root, legal_army, replay};
 
 #[test]
-fn game_seed_1_43_moves() {
+fn layout_0_seed_1_43_moves() {
     let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
     let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000,
-                0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000,
-                0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000,
-                0xd5034cad0000,
-            ]
-                .span(),
-        ) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0,
-        'root',
-    );
-    let moves = array![
-        0x30b65a49a95d4d2b653658592d399e, 0x4d289a3ce69234cb2d38d7962d3755,
-        0x51c94d19654d314ba6491b6538d692, 0x2d358e45982229289a0cbaee71baa2, 0x3c710338f,
-    ]
-        .span();
-    assert(replay(home, away, 43, moves) == 1, 'winner');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x30b65a49a95d4d2b653658592d399e, 0x4d289a3ce69234cb2d38d7962d3755, 0x51c94d19654d314ba6491b6538d692, 0x2d358e45982229289a0cbaee71baa2, 0x3c710338f].span();
+    assert(replay(0, 0, home, away, 43, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_2_92_moves() {
+fn layout_1_seed_1_31_moves() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x4d46083ce85959599e3968182d39df, 0x59e8a16e365a4dbb655139663967d7, 0x4db85919e5cf34cb2d513aa231469b, 0x3c7].span();
+    assert(replay(1, 0, home, away, 31, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_1_32_moves() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x55641149a95d59599e3968102929df, 0x6999ae5d665a3d7ba635d8592ca796, 0x66199e19e7d7292b6e79dba659e452, 0x869b2d].span();
+    assert(replay(2, 0, home, away, 32, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_3_seed_1_31_moves() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x4936083d795d4d2b653658182d39df, 0x3559e66e37555dfb2d4db9a738d89a, 0x4db75b18e5cf2d3aed554b5d30b7d7, 0x3c7].span();
+    assert(replay(3, 0, home, away, 31, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_1_55_moves() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x6e37963ce99e4dbba63967962d399e, 0x71b98e31c966396b6e34c85930b818, 0x51c99e31465110cb2e6e3ba62d3386, 0xc4619103aab084b650cbba671baed, 0x4db98e6e359771b4496e3aec11c796, 0x3c72d38a16e35cf].span();
+    assert(replay(4, 0, home, away, 55, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_2_92_moves() {
     let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
     let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000,
-                0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000,
-                0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000,
-                0x6ae85e7f0000,
-            ]
-                .span(),
-        ) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0,
-        'root',
-    );
-    let moves = array![
-        0x3556d30cb8db2d389a699a6129a859, 0x3149552d3a6a75eae314da2955daa2,
-        0x71d6924dbaa20838a351c54d7a68db, 0x836517a6b2b10c8280c249375e6dc,
-        0x4248a30d8924d48592d34cb0cb449, 0xc430a51c71434528c083aec008248,
-        0x3142c375e20071d28b10c8db14da29, 0x55d452724a6a35565151c6d37a60c6,
-        0xb6eaabb2d4cb96d00192c084765482, 0xbaf105,
-    ]
-        .span();
-    assert(replay(home, away, 92, moves) == 2, 'winner');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x3556d30cb8db2d389a699a6129a859, 0x3149552d3a6a75eae314da2955daa2, 0x71d6924dbaa20838a351c54d7a68db, 0x836517a6b2b10c8280c249375e6dc, 0x4248a30d8924d48592d34cb0cb449, 0xc430a51c71434528c083aec008248, 0x3142c375e20071d28b10c8db14da29, 0x55d452724a6a35565151c6d37a60c6, 0xb6eaabb2d4cb96d00192c084765482, 0xbaf105].span();
+    assert(replay(0, 0, home, away, 92, moves) == 2, 'winner');
 }
 
 #[test]
-fn game_seed_3_33_moves() {
+fn layout_1_seed_2_39_moves() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x5154112d381028b6194d4a202d3818, 0x3557d72d3a6a556aa20cb89a4d49df, 0x52465130d8620838a34db4495978db, 0x3c7597aa82106990c25cf5566dc].span();
+    assert(replay(1, 0, home, away, 39, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_2_77_moves() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x5e769235589a3d7859490a20292818, 0x14d86210589a597aa214d94d556a61, 0x55661035589a0c469241148a5df821, 0x8a4087e7aea21065110328b597862, 0x10524a35d48a5df44930d0010c4200, 0x28b49176d89a556692355aab14d042, 0x35528230d08a79f28c2cc68a59e9df, 0x7de7a634559e24d556449].span();
+    assert(replay(2, 0, home, away, 77, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_2_25_moves() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x5156d32108db2d389a494a20292818, 0x3147d72d3a6a765ae30cb9df55daa2, 0x3c74cb5cf5158db].span();
+    assert(replay(3, 0, home, away, 25, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_2_68_moves() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x51c6512d381828b6194d4a202d3818, 0x2d3a61083aab4d4ae30cb8597248db, 0x4db50c28b65104271430a44951c6dc, 0xcb304724aea2db62010c24a6dc859, 0x11463d78219254496e3282209105, 0x3d764996d91c5cf24a2ccb24049083, 0xbaf0c4b6e28b51c8e4314aab].span();
+    assert(replay(4, 0, home, away, 68, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_0_seed_3_33_moves() {
     let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
     let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000,
-                0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000,
-                0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000,
-                0xdfa7bdb20000,
-            ]
-                .span(),
-        ) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec,
-        'root',
-    );
-    let moves = array![
-        0x2ca4d269995d28991465a6d32598db, 0x66150c25148a6e3ae32db89a0cb75c,
-        0x18589a46171414d48a355aa208a692, 0x24155d289,
-    ]
-        .span();
-    assert(replay(home, away, 33, moves) == 1, 'winner');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x2ca4d269995d28991465a6d32598db, 0x66150c25148a6e3ae32db89a0cb75c, 0x18589a46171414d48a355aa208a692, 0x24155d289].span();
+    assert(replay(0, 0, home, away, 33, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_4_22_moves() {
+fn layout_1_seed_3_69_moves() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x41850c4509642519146496d32598db, 0x3d76d32ca4db620b652619df289923, 0x14dbe735585908a7d7259bad2894c3, 0x1468db3966d3185ae35548db2895d6, 0x24a3ce7a691c14d96459e89a3459cf, 0x1856513559642894cb1c6b6518e6a2, 0x24151c6da59e4492519233962ca].span();
+    assert(replay(1, 0, home, away, 69, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_3_27_moves() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x3557d768abe729a9df3d76a225989a, 0x55d6922c95df490aa229295d14d89a, 0x810cb282251aea18548a].span();
+    assert(replay(2, 0, home, away, 27, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_3_69_moves() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x2e375c69c92524a95d49a4e32928d3, 0x4d27d70d37242c39df289ae30cb94d, 0x1859d755d8db14d3c7355be708a5cf, 0x14695d7243ce292b6575c6da4a25cf, 0x3451c68e2aab14d71b92375c345bad, 0x35569255dae338d185355b6514d8aa, 0x8172414475c28255daa276548a].span();
+    assert(replay(3, 0, home, away, 69, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_3_57_moves() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x2514cb4599642899146516d32598db, 0x6616d328950c3d78db0e3ae308a91c, 0x3d7ae35d67142512c3459aab1cf4cb, 0x18e8a138d85934cba67a630b59e50c, 0x3962ca59e96418e9e65d699e386b65, 0x813140c218ebe71468e2].span();
+    assert(replay(4, 0, home, away, 57, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_4_22_moves() {
     let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
     let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000,
-                0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000,
-                0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000,
-                0x5462221b0000,
-            ]
-                .span(),
-        ) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617,
-        'root',
-    );
-    let moves = array![0x71a75539695d251a2035582131c859, 0x14d85975c65169d6d32d38db292828, 0x72c923]
-        .span();
-    assert(replay(home, away, 22, moves) == 2, 'winner');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x71a75539695d251a2035582131c859, 0x14d85975c65169d6d32d38db292828, 0x72c923].span();
+    assert(replay(0, 0, home, away, 22, moves) == 2, 'winner');
 }
 
 #[test]
-fn game_seed_5_61_moves() {
+fn layout_1_seed_4_75_moves() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x71a4d42cc8d314da2035561a31c818, 0x24a61051c8185548622d389a28b515, 0x18e99e5568db35540839ea61314923, 0x28b8db7a66d318e923386b6559e964, 0x2c3aa20cb91c2cc89a9ae9644db699, 0x71486034e5136dc55438d5150cb714, 0x38d4492d34083146511c6610513818, 0x2826da24a4db8a3].span();
+    assert(replay(1, 0, home, away, 75, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_4_46_moves() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x59765829289a18ea20396619355818, 0x1c64085a66105d681838d64124a619, 0x18eaa255695d35589a55da6849a862, 0x59595d8a38e2396a6a59ea296a2b65, 0x92c95d8e4aa279d765].span();
+    assert(replay(2, 0, home, away, 46, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_3_seed_4_20_moves() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x5547142ca91c292a61355860314818, 0x92c69272489a51c6082d382128b869].span();
+    assert(replay(3, 0, home, away, 20, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_4_seed_4_55_moves() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x71b597289996251a612cc85931c818, 0x10c6197248186dc5d6314651396620, 0x185a6134e85924a2c3459a291448cb, 0x28b9647248591c692330db6551c964, 0x2d36d310c71b31c91c661aa234c8a1, 0xc238d2c30cb4cb].span();
+    assert(replay(4, 0, home, away, 55, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_5_61_moves() {
     let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
     let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000,
-                0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000,
-                0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000,
-                0x9a0bc4610000,
-            ]
-                .span(),
-        ) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe,
-        'root',
-    );
-    let moves = array![
-        0x4d182150c69b31495d55365a355859, 0x16dc30d9a50427a608a99e292755,
-        0x355b6f00186014dba634cbee040b96, 0x4db9e6292bed4938db55d99e461955,
-        0x24a714869ae36e382169b79d49a9a5, 0x65a50c08a8db18582129258e059a20, 0x304,
-    ]
-        .span();
-    assert(replay(home, away, 61, moves) == 1, 'winner');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x4d182150c69b31495d55365a355859, 0x16dc30d9a50427a608a99e292755, 0x355b6f00186014dba634cbee040b96, 0x4db9e6292bed4938db55d99e461955, 0x24a714869ae36e382169b79d49a9a5, 0x65a50c08a8db18582129258e059a20, 0x304].span();
+    assert(replay(0, 0, home, away, 61, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_6_70_moves() {
+fn layout_1_seed_5_61_moves() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x5958db55661025199e515859314818, 0x165a34c9df0407960019660496d3, 0x34cbed0087d7200b6531cbaf14dbe7, 0x5549df251ae330d9a545996421091c, 0x46159565aa2028969b3455cf51c7de, 0x3e72cc08a54d1cf3ce1854cb14d821, 0x304].span();
+    assert(replay(1, 0, home, away, 61, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_5_73_moves() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x59586045065825199e556619355818, 0x14d79f461be70497de0019e605179f, 0x418bcf08a7dd2519ef292bee185baf, 0x6208181c6ba6459a2049a99e209821, 0x35575582195d59e74d5569d76619a7, 0x55d75525179d0c25951855d614db55, 0x55d28245248a14d69276565a355859, 0xc496d083].span();
+    assert(replay(2, 0, home, away, 73, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_5_73_moves() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x4d291c50c76531495d553860355818, 0x182849aa200408210088e421071d, 0x24abe70408eb2929df355a2014dae3, 0x55d9df209b6549396451c91c3147d7, 0x7659a4724bad4db95d4939e64d29a7, 0x92c38614d6100013ce1cf5cf185b65, 0x38d7cf6a26202928e496481834eae3, 0x1446dc185].span();
+    assert(replay(3, 0, home, away, 73, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_5_105_moves() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x6dc8604db66134c99e513859314818, 0x14d6203459a514682118596614d796, 0x34cb6f0498db251ba6314bee185b9e, 0x20991c14dbed2519a551c96445991c, 0x459818661bee289ae32419641c59ef, 0x66150c2516dc00871404261908aba6, 0x34c58e3146d3008a204598db200b65, 0x14d99e00178e20071b4db8185134cb, 0x5985966179650c9143148e4345923, 0x4261931438d08196414d58e6dc651, 0x14471b34551391c].span();
+    assert(replay(4, 0, home, away, 105, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_6_70_moves() {
     let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
     let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000,
-                0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000,
-                0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000,
-                0xdab8f570000,
-            ]
-                .span(),
-        ) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b,
-        'root',
-    );
-    let moves = array![
-        0x4996625185934c99e714ae331c8db, 0x836e35169a50c26510818eb45289a,
-        0x51c95d314a6110caa25937a630d69c, 0x7658e271d8594dba292518aa0c4755,
-        0x314a618eb89a2cc48a95d9966e3452, 0x12458e355ae34db8695139e6042aab,
-        0x9ae8a09668627242cc7658216dc28b,
-    ]
-        .span();
-    assert(replay(home, away, 70, moves) == 2, 'winner');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0x4996625185934c99e714ae331c8db, 0x836e35169a50c26510818eb45289a, 0x51c95d314a6110caa25937a630d69c, 0x7658e271d8594dba292518aa0c4755, 0x314a618eb89a2cc48a95d9966e3452, 0x12458e355ae34db8695139e6042aab, 0x9ae8a09668627242cc7658216dc28b].span();
+    assert(replay(0, 0, home, away, 70, moves) == 2, 'winner');
 }
 
 #[test]
-fn game_seed_7_106_moves() {
+fn layout_1_seed_6_89_moves() {
+    let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
+    let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0x499df25181034c996714aa231c89a, 0x8359350c8db0c24200818aa30d859, 0x5168593149df0c2ae370c7e731c661, 0x5978e25566dc355aab2d38080834d6, 0xdbae35dfa202516516dca614db69b, 0x3d76d32d38a328b8597248db042be7, 0x3148218e465a10c24a6e37d74db449, 0xcb28b0015d60838591cf6dc51569b, 0x58e3d765a2597d75567140499df].span();
+    assert(replay(1, 0, home, away, 89, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_6_97_moves() {
+    let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
+    let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0x499e625181035d99674daa235d892, 0x8359774da6a0c24200818e245989a, 0x5d69df3d7a6a251aa96588a33555e7, 0x59e95d619859452ae330d8e20427c7, 0x2ccaab7e782135d65179f9a555d692, 0x1cf69228b9df2cc89a30da200cbbe7, 0x55679f6a285930d24a49a7de355449, 0x422820015cf10c7553d77d78a365a, 0x49a610292ae32ca75e8e481835595d, 0x34530d54d8a379d6a23ce].span();
+    assert(replay(2, 0, home, away, 97, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_6_63_moves() {
+    let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
+    let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0xc49df10c81031c95d54daa2355892, 0x426e35159a508342010c8db31489a, 0x7248182cc9e6081be75137d731469b, 0x48a8e255d4d4292a200c46d30425cf, 0x10c9554938cb2923c7515ae331450c, 0x28b610314aab2d38a34cb9a508aa6a, 0x1852cc1c6].span();
+    assert(replay(3, 0, home, away, 63, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_6_67_moves() {
+    let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
+    let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0x839e60cb8592cc9963d7ae331c8db, 0x496d35d6aa225159e1cf8a12828eb, 0x6e38622caa6a081be771b8a3314658, 0x5cfa6159e6dc3d7a2910c8db0424d4, 0x28b99e51c78e3d74cb5cfad33d7714, 0x2cc796314ae33d78eb5cfae30cbaab, 0x18525138634e61945958e].span();
+    assert(replay(4, 0, home, away, 67, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_7_106_moves() {
     let home = array![11, 11, 8, 2, 3, 3, 8, 2, 10, 1, 0, 2, 2, 8, 11, 3].span();
     let away = array![3, 8, 2, 8, 3, 2, 2, 0, 11, 2, 11, 1, 10, 8, 11, 3].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x5faad4430000, 0xb47a43910000, 0xa2897a900000, 0x6ff52bd0000, 0x76f4020d0000,
-                0x30052f20000, 0x4c0173210000, 0xeb4dc2530000, 0xcbf19a640000, 0x9e4268910000,
-                0xf7b7c8290000, 0x8a4fb7950000, 0xd2a7af910000, 0xcb4cec340000, 0x6fd1a6f50000,
-                0xe05679230000,
-            ]
-                .span(),
-        ) == 0x65be2fa12d42f1eaf55ec930f00e5459f50a55fe0bafbfe51196422cea951b3,
-        'root',
-    );
-    let moves = array![
-        0x25189a2cc91c5548d330d7a635599e, 0x5139223554cb459b24491adb45271d,
-        0x31491c049b2d25175e649b6c14d964, 0x3149a550c69b55d6dc459923185724,
-        0x192c4938db4d26dc5567243557a6, 0x5158eb304ae34d28eb10c6e314d964,
-        0x661be700189a30b2d310c9e504099e, 0x30db6544995d34c8db2519232d371d,
-        0x49aaec2db69225195d34b6dc4dbb14, 0x55679645930d6dc10c72450475c71d, 0xb2a58e72cb2d92334e,
-    ]
-        .span();
-    assert(replay(home, away, 106, moves) == 2, 'winner');
+    assert(army_root(home, array![0x5faad4430000, 0xb47a43910000, 0xa2897a900000, 0x6ff52bd0000, 0x76f4020d0000, 0x30052f20000, 0x4c0173210000, 0xeb4dc2530000, 0xcbf19a640000, 0x9e4268910000, 0xf7b7c8290000, 0x8a4fb7950000, 0xd2a7af910000, 0xcb4cec340000, 0x6fd1a6f50000, 0xe05679230000].span()) == 0x65be2fa12d42f1eaf55ec930f00e5459f50a55fe0bafbfe51196422cea951b3, 'root');
+    let moves = array![0x25189a2cc91c5548d330d7a635599e, 0x5139223554cb459b24491adb45271d, 0x31491c049b2d25175e649b6c14d964, 0x3149a550c69b55d6dc459923185724, 0x192c4938db4d26dc5567243557a6, 0x5158eb304ae34d28eb10c6e314d964, 0x661be700189a30b2d310c9e504099e, 0x30db6544995d34c8db2519232d371d, 0x49aaec2db69225195d34b6dc4dbb14, 0x55679645930d6dc10c72450475c71d, 0xb2a58e72cb2d92334e].span();
+    assert(replay(0, 0, home, away, 106, moves) == 2, 'winner');
 }
 
 #[test]
-fn game_seed_8_123_moves() {
+fn layout_1_seed_7_111_moves() {
+    let home = array![2, 10, 2, 2, 3, 1, 11, 11, 2, 0, 11, 8, 8, 8, 3, 3].span();
+    let away = array![2, 3, 8, 0, 8, 11, 1, 8, 3, 11, 2, 2, 3, 2, 10, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xb23267c60000, 0x24f576c70000, 0x16adf2700000, 0x31c53a300000, 0x6b3bdad70000, 0xad8acb700000, 0x29bc8df90000, 0x2dd116650000, 0x96f46e0000, 0x2e73caac0000, 0xf3b61f270000, 0x3c6a72ee0000, 0x9e2ba7780000, 0x63fb1130000, 0x59c8f7c70000, 0x1f439be70000].span()) == 0x740d8583824f1074e930e3cdac98c799fd7ec42c5df755c3a6fda33bfa72528, 'root');
+    let moves = array![0x2d365859eb244088593968db21091c, 0x557aec3148182cc8db30b6103556e3, 0x18e4594cb4112cd8eb08a92328b6da, 0x210b247968222d3ae310c71b3868a0, 0x28245908a65128261908166104291c, 0x18e71b59e6e33148e451585908a651, 0x2824504188594cb661595628556a18, 0x2d36d334ba105d64086198a12ca91c, 0x3968e25a64d4187b6c7a69641c671b, 0x18e40859e91c00850c5548a31c6209, 0x816617a63042108a0008862040b2b, 0x103].span();
+    assert(replay(1, 0, home, away, 111, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_7_81_moves() {
+    let home = array![2, 10, 2, 2, 3, 1, 11, 11, 2, 0, 11, 8, 8, 8, 3, 3].span();
+    let away = array![2, 3, 8, 0, 8, 11, 1, 8, 3, 11, 2, 2, 3, 2, 10, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xb23267c60000, 0x24f576c70000, 0x16adf2700000, 0x31c53a300000, 0x6b3bdad70000, 0xad8acb700000, 0x29bc8df90000, 0x2dd116650000, 0x96f46e0000, 0x2e73caac0000, 0xf3b61f270000, 0x3c6a72ee0000, 0x9e2ba7780000, 0x63fb1130000, 0x59c8f7c70000, 0x1f439be70000].span()) == 0x740d8583824f1074e930e3cdac98c799fd7ec42c5df755c3a6fda33bfa72528, 'root');
+    let moves = array![0x29a6a2450b6541181839689a21095d, 0x692b2d18e818355a2038d65134e619, 0x20066149a4592ca86000892c1c675e, 0x187b2d59785930db6501079f41195d, 0x8166104059e1c679629275e10c964, 0x8186048a828187a2055d828042619, 0x28b649355821386459698651452b65, 0x2ca882411aec62879d6998e249a89a, 0x83].span();
+    assert(replay(2, 0, home, away, 81, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_7_93_moves() {
+    let home = array![11, 11, 8, 2, 3, 3, 8, 2, 10, 1, 0, 2, 2, 8, 11, 3].span();
+    let away = array![3, 8, 2, 8, 3, 2, 2, 0, 11, 2, 11, 1, 10, 8, 11, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x5faad4430000, 0xb47a43910000, 0xa2897a900000, 0x6ff52bd0000, 0x76f4020d0000, 0x30052f20000, 0x4c0173210000, 0xeb4dc2530000, 0xcbf19a640000, 0x9e4268910000, 0xf7b7c8290000, 0x8a4fb7950000, 0xd2a7af910000, 0xcb4cec340000, 0x6fd1a6f50000, 0xe05679230000].span()) == 0x65be2fa12d42f1eaf55ec930f00e5459f50a55fe0bafbfe51196422cea951b3, 'root');
+    let moves = array![0x2cc89a30d91c5cf8d33d75df3559d7, 0x5139a73144cb355aec3d7b2455d71b, 0x30496610cb6c1858a475cb2b14d922, 0x36d96650c89a6d36a25549a54db6e3, 0x14dae34d48e25134d2b656d34d469b, 0x55d4eb146ad330d6eb1054db3558d3, 0x5dfb6508389a3552d310cb2d0c4ae3, 0x3149df54d5151444d418591c0cb8db, 0x4dbbe71035cf0427d72d36dc35595d, 0x3c771b69b].span();
+    assert(replay(3, 0, home, away, 93, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_7_104_moves() {
+    let home = array![11, 11, 8, 2, 3, 3, 8, 2, 10, 1, 0, 2, 2, 8, 11, 3].span();
+    let away = array![3, 8, 2, 8, 3, 2, 2, 0, 11, 2, 11, 1, 10, 8, 11, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x5faad4430000, 0xb47a43910000, 0xa2897a900000, 0x6ff52bd0000, 0x76f4020d0000, 0x30052f20000, 0x4c0173210000, 0xeb4dc2530000, 0xcbf19a640000, 0x9e4268910000, 0xf7b7c8290000, 0x8a4fb7950000, 0xd2a7af910000, 0xcb4cec340000, 0x6fd1a6f50000, 0xe05679230000].span()) == 0x65be2fa12d42f1eaf55ec930f00e5459f50a55fe0bafbfe51196422cea951b3, 'root');
+    let moves = array![0x2519642cc9235d68d33147a63d799e, 0x50cb2d30b4db259b6c449b2459e925, 0x2d399e001b6c25191c796b2b049aec, 0x2c3ae34498e250c8a33149e60cb8e4, 0x409e63d79a75cf70c5978eb30b96d, 0x31499e0cbae32cc7a604231c0819a5, 0x5d6b2d0429a734c7a6083b6c001b2b, 0x4d4aec51c6dc1857142519a514d966, 0x459b6534c99e3149665138cb66191c, 0x30db244db99e6587966e38a371b966, 0x8aa9258e2796].span();
+    assert(replay(4, 0, home, away, 104, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_0_seed_8_123_moves() {
     let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
     let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000,
-                0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000,
-                0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000,
-                0x7dc45d1b0000,
-            ]
-                .span(),
-        ) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de,
-        'root',
-    );
-    let moves = array![
-        0x28b8db2d352475565155d859355914, 0x4d271e34e85939691c554a6114d6e3,
-        0x5958db2d36e355469251589a48a8db, 0x14d75e54579d38baa9314a6151ca29,
-        0x2cea6b39679d3ceae935565a724a68, 0x30d48a28b4593cc6612cf69938b869,
-        0x25199e34579d2cc75e923a294d2a6a, 0x18e75549a71b59eae345928214d6dc,
-        0x6a271439675c35daa265a79d699ba6, 0x3c799e1cfbee59e9e68e46da89a99e,
-        0x3ce4d42098591cf692314786925513, 0x24a48a209ba645930425150c008651, 0x241661289,
-    ]
-        .span();
-    assert(replay(home, away, 123, moves) == 1, 'winner');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x28b8db2d352475565155d859355914, 0x4d271e34e85939691c554a6114d6e3, 0x5958db2d36e355469251589a48a8db, 0x14d75e54579d38baa9314a6151ca29, 0x2cea6b39679d3ceae935565a724a68, 0x30d48a28b4593cc6612cf69938b869, 0x25199e34579d2cc75e923a294d2a6a, 0x18e75549a71b59eae345928214d6dc, 0x6a271439675c35daa265a79d699ba6, 0x3c799e1cfbee59e9e68e46da89a99e, 0x3ce4d42098591cf692314786925513, 0x24a48a209ba645930425150c008651, 0x241661289].span();
+    assert(replay(0, 0, home, away, 123, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_9_179_moves() {
+fn layout_1_seed_8_121_moves() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x20991c2517d739689a54d8db3559df, 0x4596da34e8e24088a3593be70106a2, 0x6998db2005d565a6a24d48a338d9ef, 0x18e6da9d7714513ae30187963e799e, 0x289baf2489df314be7218524608aab, 0x2ca69b20059e28b6e324a7e72cc8db, 0x35591430b9ae2d385965a9e64cba6a, 0x8aa22cc8a1620ba64e365114d6da, 0x39679628b8592098c351cae35e7bee, 0x34e8a11cfa292caba69e559571499e, 0x51c65831485928b651396796515449, 0x51c4494dba6a71458e3ce6582d3619, 0x241].span();
+    assert(replay(1, 0, home, away, 121, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_8_125_moves() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x21089a2517553d77dd58e8593969df, 0x45279d38f8e241899e5d6be7008661, 0x6199232007e765879f61999e3ef9e6, 0x18e8e46109234919a70188e45979e6, 0x248ae32898eb400ae33866925d69e6, 0x28b49a2ca29265148a59e6a244989a, 0x25199e34e8eb2ca859bcf9e64529a7, 0x18575528b6513efae335555614d692, 0x49a7961c658e20999e5df79dbd7ba6, 0x34558e14da61248a8a7dd8596998a1, 0x59575e21092318e8e239685965a282, 0x35565114d8e241175520a79d0088a1, 0x24135544938d859].span();
+    assert(replay(2, 0, home, away, 125, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_8_107_moves() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x14d91c2107d73558a350c8db3149df, 0x41871a38d8e435d9ef554be70086d3, 0x6da9233557e775b6926109df3ce9a7, 0x891c6a29ae345ba62008e454d9df, 0x1c6be71879ef200be71cf4a28a3adb, 0x1874932094d22484a234c72430d892, 0x2d3aa22899ef24889a515a6a30daab, 0x1875133d77148ebae94186921c66dc, 0x55d4821c67d72109e65df89aad3be7, 0x38c5cf00889a3558e2765692620923, 0x24115528932448a55d3c7].span();
+    assert(replay(3, 0, home, away, 107, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_8_119_moves() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x2098a125151339e65858e859396914, 0x5cf6193d792339e8e478eaa20084d4, 0x78e91c2006585978695d6a6a3d78e4, 0x146796459869248adb18e99e38fa61, 0x289baf24a8a32d3be728959e6619e6, 0x25161934e51c30d71b3966eb3458e4, 0x209a6128b9ae24a8aa4d4aa2449ae3, 0x14d71b2096d33ceba624a58e008796, 0x4596d32d38e2251a2931491c50cbee, 0x5cf79618ea6134eba67244c351c99e, 0x3d77a628b99e1cf8593ce651925386, 0x24151caab4d444938d7a62d399e].span();
+    assert(replay(4, 0, home, away, 119, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_0_seed_9_179_moves() {
     let home = array![2, 3, 1, 10, 8, 3, 11, 2, 8, 2, 11, 2, 8, 3, 0, 11].span();
     let away = array![2, 11, 3, 8, 11, 0, 1, 8, 3, 3, 2, 2, 8, 10, 2, 11].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x56f232110000, 0x1fe473330000, 0xe746972a0000, 0x9ff112540000, 0xc8610e250000,
-                0x5deda9fd0000, 0xeb288b40000, 0xafec812c0000, 0xffa1a1790000, 0x84742fa10000,
-                0xfdb7ff170000, 0x70089a110000, 0xaf218fcc0000, 0x57eea9ba0000, 0x75e65ba80000,
-                0x4c478dc10000,
-            ]
-                .span(),
-        ) == 0x1c41a4f6776bc15640f43f070557ae11b8e969bf14430560c27e25f4929c4e0,
-        'root',
-    );
-    let moves = array![
-        0x28b8db3148a351c8e22cc69931489a, 0x4d66e339e49a2d369208a89a50c862,
-        0x75591c79d452714a612c36510cb69b, 0x2c3a295136990cb65a25169958e49a,
-        0x553b6c0c265a4cbb2424aa6828971d, 0x4d169908386244971d30d75e35591c,
-        0x39669b5956d351165a556b2d4548e4, 0xc2ae334c5132928a1459a2918e4d4,
-        0x5548eb2828692c3a6849171d08a75c, 0x6e396d4dbb6c08a6dc51382265a4cb,
-        0x59492530d75c65a89269971b0cb2d3, 0x34ca681c6a2918e796386a598e2964,
-        0x50c59e44972424aa6130da29282925, 0x2928e48a192330d86935d49169b6dc,
-        0x6eb79634b8eb2c3714187ae308a65a, 0x86095d4594cb251a6149a45275a595,
-        0x34e91c38db652093046dc50c69b2c3, 0x34529230d82850c0cb714661b2d,
-    ]
-        .span();
-    assert(replay(home, away, 179, moves) == 1, 'winner');
+    assert(army_root(home, array![0x56f232110000, 0x1fe473330000, 0xe746972a0000, 0x9ff112540000, 0xc8610e250000, 0x5deda9fd0000, 0xeb288b40000, 0xafec812c0000, 0xffa1a1790000, 0x84742fa10000, 0xfdb7ff170000, 0x70089a110000, 0xaf218fcc0000, 0x57eea9ba0000, 0x75e65ba80000, 0x4c478dc10000].span()) == 0x1c41a4f6776bc15640f43f070557ae11b8e969bf14430560c27e25f4929c4e0, 'root');
+    let moves = array![0x28b8db3148a351c8e22cc69931489a, 0x4d66e339e49a2d369208a89a50c862, 0x75591c79d452714a612c36510cb69b, 0x2c3a295136990cb65a25169958e49a, 0x553b6c0c265a4cbb2424aa6828971d, 0x4d169908386244971d30d75e35591c, 0x39669b5956d351165a556b2d4548e4, 0xc2ae334c5132928a1459a2918e4d4, 0x5548eb2828692c3a6849171d08a75c, 0x6e396d4dbb6c08a6dc51382265a4cb, 0x59492530d75c65a89269971b0cb2d3, 0x34ca681c6a2918e796386a598e2964, 0x50c59e44972424aa6130da29282925, 0x2928e48a192330d86935d49169b6dc, 0x6eb79634b8eb2c3714187ae308a65a, 0x86095d4594cb251a6149a45275a595, 0x34e91c38db652093046dc50c69b2c3, 0x34529230d82850c0cb714661b2d].span();
+    assert(replay(0, 0, home, away, 179, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_10_309_moves() {
+fn layout_1_seed_9_209_moves() {
+    let home = array![2, 3, 1, 10, 8, 3, 11, 2, 8, 2, 11, 2, 8, 3, 0, 11].span();
+    let away = array![2, 11, 3, 8, 11, 0, 1, 8, 3, 3, 2, 2, 8, 10, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x56f232110000, 0x1fe473330000, 0xe746972a0000, 0x9ff112540000, 0xc8610e250000, 0x5deda9fd0000, 0xeb288b40000, 0xafec812c0000, 0xffa1a1790000, 0x84742fa10000, 0xfdb7ff170000, 0x70089a110000, 0xaf218fcc0000, 0x57eea9ba0000, 0x75e65ba80000, 0x4c478dc10000].span()) == 0x1c41a4f6776bc15640f43f070557ae11b8e969bf14430560c27e25f4929c4e0, 'root');
+    let moves = array![0x2cc8db39e65a5139df355818314859, 0x54d7e738662031469918e8a34cb91c, 0x7969d75956d3556a6135565a18e724, 0x2d391c50c5d61c65972515d659e4db, 0x79fb2d08a51c459b650cb964289714, 0x7e750c0c28184cb6a22c371430d92c, 0x4596d39d76a25e759e9d7b2465189a, 0xcbae339650c2c38db5dfa20187314, 0x7e785924a81828292c6516100836dc, 0x59579f554b2b1c650c44971b9d7314, 0x58e7e73966195976dc5d665a18e411, 0x556a29008a6821086959e9645d68a1, 0x59765854d69b3559df54da6835592c, 0x2008626108213558db4186205d66d9, 0x4117d73869252486d9200b24008658, 0x79fa293964cb209ae34595cf58e651, 0x4d461b5138e408330b69b0c465a2c3, 0x61a2cc4185156e37140108a359ea61, 0x5ef714187a617d786928b6dc69b8db, 0x65a51555671445991c2cc513251304, 0x3459254cb0cb54d7a665a324859].span();
+    assert(replay(1, 0, home, away, 209, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_9_167_moves() {
+    let home = array![10, 11, 8, 2, 2, 8, 8, 3, 0, 11, 2, 3, 3, 11, 2, 1].span();
+    let away = array![11, 3, 3, 11, 2, 1, 0, 8, 8, 8, 2, 10, 3, 11, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4ee53bd10000, 0x32626f080000, 0x33eeaba60000, 0x3b3af6040000, 0x7fb171580000, 0x59144bde0000, 0xf9486f5a0000, 0x18105fe00000, 0x20cf89810000, 0xaad3c8ef0000, 0x7db024bc0000, 0x38ecddd30000, 0x366c31230000, 0xf1afdc190000, 0x82207e5d0000, 0x2b31e3960000].span()) == 0x2c641f2620bdef25961cbc36b12405a76260d9afe8e6205b428cf5cff4de500, 'root');
+    let moves = array![0x2928184505df2097d72519a73969df, 0x2ca7e71cf79d58eba625199e3d79e6, 0x3d796604979649a99e4597a65df99e, 0x2899665cfaa22489a539e89a692595, 0x29275e796aab7d79e648a9a5251aea, 0x5959ef08a55d4497a63969ae58ebe7, 0x3ce69910c9e65dfbe765862030b99e, 0x144baf5d6bee5577a649abaf7cf9a7, 0x10589a2caae329275568a8e22828aa, 0x241aab7deae33046a26196513df8eb, 0x3c789a3049ae10cbe758e9df38f95d, 0x1cf8e2282b240819250497de7a6818, 0x39e6a258e8aa39659704279608a923, 0x6999ef28b95d65a76579f620081964, 0x418aec9a79233968e43ce8187de925, 0x2ca619210b2449a9df25144979dbe7, 0x98659776545996641854d].span();
+    assert(replay(2, 0, home, away, 167, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_9_205_moves() {
+    let home = array![10, 11, 8, 2, 2, 8, 8, 3, 0, 11, 2, 3, 3, 11, 2, 1].span();
+    let away = array![11, 3, 3, 11, 2, 1, 0, 8, 8, 8, 2, 10, 3, 11, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4ee53bd10000, 0x32626f080000, 0x33eeaba60000, 0x3b3af6040000, 0x7fb171580000, 0x59144bde0000, 0xf9486f5a0000, 0x18105fe00000, 0x20cf89810000, 0xaad3c8ef0000, 0x7db024bc0000, 0x38ecddd30000, 0x366c31230000, 0xf1afdc190000, 0x82207e5d0000, 0x2b31e3960000].span()) == 0x2c641f2620bdef25961cbc36b12405a76260d9afe8e6205b428cf5cff4de500, 'root');
+    let moves = array![0x21081840855d2927552109a531495d, 0x2487552897e751cae324a8cb2cc9df, 0x29a9230498e43d792648a75c71495d, 0x30b8d349a9e62419a338f8eb6922ca, 0x496da6929df7d78db5df9a710cae3, 0x5158e40494db30455d241ae33ceb2b, 0x3c76e30819ef50cbe75546201cf925, 0x42aac494ba64d269b493be75cf8e4, 0x817e72cc9df30b6e34d27552d37d7, 0x2099ae513b2b24a09a4cb28249371b, 0x31491c2929ae08aba64089df28295d, 0x24a8e4282ba6081ae30428e248a8aa, 0x28271b4cb75c2cc6e3081724049925, 0x2ca9ae2109142826925137e708a8eb, 0x114ae34db9e521096730b6da4089df, 0x24889a10caab2d395d14448a6daba6, 0x610925289ae34186922ca8e430b54d, 0x4cb3c72927e72105cf08a8e4418818, 0x41871d0499df1cf74d2489642ca91c, 0x2487556a25cf2107d729261049a925, 0x1c64183c78a195d].span();
+    assert(replay(3, 0, home, away, 205, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_9_186_moves() {
+    let home = array![2, 3, 1, 10, 8, 3, 11, 2, 8, 2, 11, 2, 8, 3, 0, 11].span();
+    let away = array![2, 11, 3, 8, 11, 0, 1, 8, 3, 3, 2, 2, 8, 10, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x56f232110000, 0x1fe473330000, 0xe746972a0000, 0x9ff112540000, 0xc8610e250000, 0x5deda9fd0000, 0xeb288b40000, 0xafec812c0000, 0xffa1a1790000, 0x84742fa10000, 0xfdb7ff170000, 0x70089a110000, 0xaf218fcc0000, 0x57eea9ba0000, 0x75e65ba80000, 0x4c478dc10000].span()) == 0x1c41a4f6776bc15640f43f070557ae11b8e969bf14430560c27e25f4929c4e0, 'root');
+    let moves = array![0x2db8a130d85951ca6134c658314859, 0x6cb85134c6612c38690cb92339e8e2, 0x71bb656dc45971b96431462018e821, 0x2c3b2d59e4590cb6512d3459796651, 0x786b6c08a62038db2b0cbaec28c818, 0x34e66108391c2ca86028281825196d, 0x31485965196d51c71b6e3b654598e4, 0x8ab652c361928b96d449b650c2661, 0x8ebaec2518a1282b2d3968590cb658, 0xae38e22c391c08a8a359e8e271b6e3, 0x50c8e42898a392cb2b8e491c0cb724, 0x34cb2b1c6a6118e86230daecb24923, 0x45966130e869282a68396b6c24aa29, 0xcb96491cb652c350c38d71459796d, 0x6618db2caaec28292518eb2d08a314, 0x8e2a295d661928bb246e38218698a3, 0x4e384938691c2096585a63047a650c, 0x8a34492cc6518eb61908a862724a61, 0xb2db6c28b96d92cb6c].span();
+    assert(replay(4, 0, home, away, 186, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_0_seed_10_309_moves() {
     let home = array![2, 8, 3, 11, 11, 11, 2, 2, 2, 8, 10, 1, 0, 8, 3, 3].span();
     let away = array![2, 8, 2, 11, 2, 8, 3, 0, 8, 10, 2, 3, 1, 11, 3, 11].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0x2322364f0000, 0xf5badc210000, 0xa2b4a9170000, 0xafc547510000, 0xdb5ac3c40000,
-                0x43edd2ae0000, 0xa3216c050000, 0x226f8cae0000, 0x62faa3130000, 0xd839cede0000,
-                0x4856fc790000, 0x2a5e944a0000, 0x2e6552e40000, 0x789f64570000, 0xe51de580000,
-                0x487a98360000,
-            ]
-                .span(),
-        ) == 0x6bc93e81363c2b1ea7c86c41e087f578fb3db3de1e0f137b5c3700c03ba3331,
-        'root',
-    );
-    let moves = array![
-        0x2517a648a99e39689a2925a6314996, 0x29299e18ea6a44989a71b69951caa2,
-        0x6dc8591146511469e6092aea495aa9, 0x4499e62519a75134520a269b482821,
-        0x1854912cc85920965a042ba624a9a7, 0x89a728b65a8229ef3146928a0bee,
-        0x241aab2cc99e0494522417a614648a, 0x241bee50c69971dba630ba29049a6a,
-        0x554289105a68144869185491200a61, 0x69245910c491146661304aa289a452,
-        0x18586049165a755248292a2948a9ef, 0x55daab08aa614d49a751c692459aea,
-        0x42bee71b6d3105ba6515aea144209, 0x6da821040aa975c860289251001828,
-        0x24a82138686269b8aa71da68008a20, 0x18e9ef6d96a265144910589a144869,
-        0x75c8aa513aab3864d255449a144a61, 0x55d6da20969b185be7714241595a29,
-        0x2d3040515be74db9ef75c58e146796, 0x7149964cb2005130086da6a24d4a68,
-        0x71b89a4cb9ef2d359e69c3961855a6, 0x51ca68146a206619a76d3aa9241862,
-        0x10579d75589a31469955d39e71b78e, 0x14404055dba64d400150caea04975c,
-        0x185a206da82810cb6e30b6a22d3a29, 0x5158aa24a6dc304aab28282808171b,
-        0x59400855650c69ba61146a20862714, 0x28999e89a86918582851ca2a755aa8,
-        0x6da82171d7968a1a206a29e62ca200, 0x6a248a29258e75cbe74d4a9a86931c,
-        0x18789a38672465a51c28208a001,
-    ]
-        .span();
-    assert(replay(home, away, 309, moves) == 1, 'winner');
+    assert(army_root(home, array![0x2322364f0000, 0xf5badc210000, 0xa2b4a9170000, 0xafc547510000, 0xdb5ac3c40000, 0x43edd2ae0000, 0xa3216c050000, 0x226f8cae0000, 0x62faa3130000, 0xd839cede0000, 0x4856fc790000, 0x2a5e944a0000, 0x2e6552e40000, 0x789f64570000, 0xe51de580000, 0x487a98360000].span()) == 0x6bc93e81363c2b1ea7c86c41e087f578fb3db3de1e0f137b5c3700c03ba3331, 'root');
+    let moves = array![0x2517a648a99e39689a2925a6314996, 0x29299e18ea6a44989a71b69951caa2, 0x6dc8591146511469e6092aea495aa9, 0x4499e62519a75134520a269b482821, 0x1854912cc85920965a042ba624a9a7, 0x89a728b65a8229ef3146928a0bee, 0x241aab2cc99e0494522417a614648a, 0x241bee50c69971dba630ba29049a6a, 0x554289105a68144869185491200a61, 0x69245910c491146661304aa289a452, 0x18586049165a755248292a2948a9ef, 0x55daab08aa614d49a751c692459aea, 0x42bee71b6d3105ba6515aea144209, 0x6da821040aa975c860289251001828, 0x24a82138686269b8aa71da68008a20, 0x18e9ef6d96a265144910589a144869, 0x75c8aa513aab3864d255449a144a61, 0x55d6da20969b185be7714241595a29, 0x2d3040515be74db9ef75c58e146796, 0x7149964cb2005130086da6a24d4a68, 0x71b89a4cb9ef2d359e69c3961855a6, 0x51ca68146a206619a76d3aa9241862, 0x10579d75589a31469955d39e71b78e, 0x14404055dba64d400150caea04975c, 0x185a206da82810cb6e30b6a22d3a29, 0x5158aa24a6dc304aab28282808171b, 0x59400855650c69ba61146a20862714, 0x28999e89a86918582851ca2a755aa8, 0x6da82171d7968a1a206a29e62ca200, 0x6a248a29258e75cbe74d4a9a86931c, 0x18789a38672465a51c28208a001].span();
+    assert(replay(0, 0, home, away, 309, moves) == 1, 'winner');
 }
 
 #[test]
-fn game_seed_11_509_moves() {
+fn layout_1_seed_10_319_moves() {
+    let home = array![11, 2, 3, 2, 11, 3, 2, 10, 0, 3, 8, 2, 11, 8, 8, 1].span();
+    let away = array![2, 11, 3, 8, 11, 2, 0, 8, 2, 8, 1, 3, 3, 11, 2, 10].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x6515838d0000, 0x43a2d30c0000, 0xcf049e400000, 0x842592e50000, 0xc43eed920000, 0x939a3a760000, 0x59ce43660000, 0x759a14c30000, 0xcef8c8ea0000, 0x35e4233e0000, 0xf01c31190000, 0xbbf2f3170000, 0x835186a70000, 0xcc69bfd90000, 0x47a01c150000, 0x44a4f08a0000].span()) == 0x255968cf359a6ab55a025778a241cc1fafb7cf24f2432b9ed889e774808feaf, 'root');
+    let moves = array![0x59789a7968591cf6e33ce8db39e9df, 0x209796251be75d54505177de5d4651, 0x2ca4e3289ad32489df3d78e1314699, 0x2ca9a75cf66128b8623c758e38f7de, 0x218baf51c39655461b30b41850c9d7, 0x4186a270c96620959524885961089a, 0x31c79f61069b2006da3d7a610085e7, 0x31499e2106da70c79f4088eb5cf7de, 0x8355450cbe70cb89a0089e62d369b, 0x2829ef2098692517d74506a2418796, 0x4088d36dab6e4db6e344996624a9a5, 0x411658449ba625196d200ae36109a5, 0x46151c2007a665ab6e69999e008610, 0x38f99e209418314bee248aab3cebad, 0x59541800861051658e69b9a52ccba6, 0x41179f31496d0838e20cbb6e21089a, 0x8a796282aea3ce59e418619450396, 0x8596511cfbaf248bee39659e2ccbaf, 0x6517e708ab652007a62824503ce8a1, 0x209863008bad0cbbee3969a759e9df, 0x58eb6e418bed610b6f8594114618eb, 0x59e9ae796ba638f69b6e33d76105cf, 0x61096d5566da3ce449248a61418ba6, 0x554251200aa95159a54188aa8dbaa2, 0x2898596589e6610aa938f71b6e3a6a, 0x7a69ae51caea408a613ceaa22ca6aa, 0x59486928b0c22109ef5164c35947e7, 0x2482825175cf2c36d359e08a396661, 0x7a63d7594aea71b6d39a74db5d6aab, 0x20a5d60cbaab62024a5244499ae859, 0x4180836da65a2ca8699efa61314ae3, 0x3868e258e6614d46990c151c966].span();
+    assert(replay(1, 0, home, away, 319, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_2_seed_10_303_moves() {
+    let home = array![3, 2, 11, 8, 3, 8, 10, 11, 2, 3, 2, 0, 11, 8, 1, 2].span();
+    let away = array![0, 8, 11, 8, 2, 11, 2, 3, 10, 3, 3, 2, 8, 11, 2, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xdfee31f00000, 0x5acb63a80000, 0xd1b6323f0000, 0xb412dc00000, 0xc36278e10000, 0x7b4029470000, 0x4175d7d90000, 0x46f3f5b20000, 0x4682ea180000, 0xb26839d40000, 0xf7be51a20000, 0x2ce98c090000, 0x8573b85b0000, 0xd2d137c00000, 0x72fceca0000, 0x30cae56b0000].span()) == 0x6b05d6305dcf6812055a586fe9e1dfc8e302af10a78af06a2982e4f75a6fae4, 'root');
+    let moves = array![0x2518605df81818e55638f7553d795d, 0x49a86069282129ab652ca59e289610, 0x3d7810452619491869452a610cb418, 0x24a9643d79251c695d2c375e5cf79d, 0x30ba1038faa9187411556a615d59a5, 0x3d74182cca291874491c6a6858ebad, 0x196a680cbbee7d7a103868285d5620, 0x2c3a207d7baf692a6a4918695df966, 0x28b619692bee49a6583c76201cf818, 0x3ceb6545262048a79638f65858e828, 0x1c6a6138f45949a41169282849aa29, 0x1c665162082141858e210bad187860, 0x491b6f55d39669924881845029275e, 0x24a396449a293c796d55d86075558e, 0x1df79629a2093ce9a5651a615cf595, 0x48aa682929666995972ca86975eb6e, 0xcbb654505cf396bee58ebad396408, 0x65aa6879d96d3c7a291cf3d7187821, 0x1c679d61099e411459289860765251, 0x251a292ca5cf4527a629a82168ab9e, 0x59786018e658449b6e2413c704999e, 0x41186938fa610cb1c696da29103a68, 0x10ca6196655630475eb6558e2c3796, 0x6996617de79d04992530b859248210, 0x491c65d659e2411872cc75579fbad, 0x30b86959e7a60c438f9a5b6e3c795d, 0x2c33d7396bad58e75e6618287968e4, 0x8599a54495cf58e79d96da20241b6e, 0x59eaa93969233043d710cbaf28ba68, 0x7de54d66196479d18524aa611c65c7, 0x600209408].span();
+    assert(replay(2, 0, home, away, 303, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_3_seed_10_323_moves() {
+    let home = array![10, 1, 2, 2, 8, 3, 11, 3, 8, 0, 2, 8, 11, 3, 2, 11].span();
+    let away = array![2, 11, 10, 8, 3, 8, 0, 2, 8, 2, 3, 3, 1, 11, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x8bd46be30000, 0x5b6706470000, 0x35db82c00000, 0x7593f0db0000, 0x5617354f0000, 0x9922636c0000, 0xb9cf26d60000, 0x9387ddd0000, 0xad1689ac0000, 0xd2e6e20c0000, 0xe5bea48d0000, 0xb40f8d7f0000, 0x66e2815f0000, 0xf97e94840000, 0x47a00c230000, 0xc40928ef0000].span()) == 0x6606bbca3fa50cde27c5549a36f8e0c2c226b5611c910225119a7cfc79b90a4, 'root');
+    let moves = array![0x2925542107554189230086dd2108db, 0x493b6e248515692bad49ab6508a95d, 0x5138924cb91c2cc55d314765289964, 0x896d2008e24d492351348a4d48e4, 0x7559642ca2922009df55d76551571b, 0x48aaa24088a3292b6548a6dc292494, 0xc282129286224a51328bbad6108aa, 0x20aa2055495d2488db49a6dc20971b, 0x30bb5d4088622ca89a289923692755, 0x20055400875c21071d50cb652c376d, 0x10caa23046104088a110c81830b96d, 0x87d7314aea21041810c8e4304515, 0x515b6e1057d72005df2cc55d1448a3, 0x30baab200b6e10cbad008862304925, 0x1446a20838a110c51c408aea0c4714, 0x834d22cc96d49ab6e3148e40c2bad, 0x2c35df55482850c62030b7d70c25df, 0x8b651038eb2108625138a30cb7d7, 0x6925df0c44934db6e310c96d304755, 0x200b6569b7e70c45541035136da4d4, 0x837e70089df418a200c2955083bad, 0x2ca9232009df49a8e22828a1620828, 0x3047242109230cb8e42487d7105b6e, 0x818ae36108e520095d41850c008925, 0x20a8eb2928a10c25df08386000896d, 0x6d38186104d42898a32007d7408862, 0x4935df6928624db8a140862048aaa2, 0x29269b6dc818105b651448e210389a, 0x10c6d308abad1447e7105963144a20, 0x92cae329282149ab6572489a3148e4, 0x6a2b5d6e39df4db75cb2b96d0c28db, 0x8a5cf2106105157d78e28622d354d, 0x1c60103c7].span();
+    assert(replay(3, 0, home, away, 323, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_4_seed_10_346_moves() {
+    let home = array![3, 2, 11, 8, 3, 8, 10, 11, 2, 3, 2, 0, 11, 8, 1, 2].span();
+    let away = array![0, 8, 11, 8, 2, 11, 2, 3, 10, 3, 3, 2, 8, 11, 2, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xdfee31f00000, 0x5acb63a80000, 0xd1b6323f0000, 0xb412dc00000, 0xc36278e10000, 0x7b4029470000, 0x4175d7d90000, 0x46f3f5b20000, 0x4682ea180000, 0xb26839d40000, 0xf7be51a20000, 0x2ce98c090000, 0x8573b85b0000, 0xd2d137c00000, 0x72fceca0000, 0x30cae56b0000].span()) == 0x6b05d6305dcf6812055a586fe9e1dfc8e302af10a78af06a2982e4f75a6fae4, 'root');
+    let moves = array![0x3148605d681818e51338f7143d791c, 0x59e7a644985925199e2cc620386821, 0x3d786038f6615138183ce9640cb4db, 0x25186038682118e91c2c38e45cf925, 0x30b9a559ea292096e34d4a61796964, 0x38f619248a6810c71b2d3b6e3ceba6, 0x241b6e049bad5cf99e3d791c796658, 0x209a6158ebad513aa93048594cb966, 0x31459e70cba651c79631472410c9ae, 0x248b6e58e6dc5048213968693d79a5, 0x10caa938f59e3ce7964db86038fa6a, 0x498213049a5248796209ba618e96d, 0x386bee4596585046206d3821114860, 0x28939624a9a528b9662cc8db65158e, 0x18e8db28b59e2caaa9459a6a3146e3, 0x2ccb6e18e99e38679618e923386ba6, 0x49bad2488e4209b6e30bbad2417a6, 0x4cbb655d69662cc9ae1c659e251923, 0x2099a5513a6a3d74db24a9644496d3, 0x187b6e2419253d7966314aa95cfbad, 0x30ba6a1879232ccbed1c68e4049baf, 0x2c3a29241a610c48695cfa6a10caa9, 0x1c699e5977a62489256519ae049964, 0x5977a65d682818796445991c28b724, 0x496e35978e42416202099255d6baf, 0x24886030b8181c671b651bee2ca99e, 0x251869396baf3c7a6144992551c966, 0x4d4a2938f6dc58e821724a59209bee, 0x3ce9642d39ae248620049baf241a68, 0x5cf85939e8db4e365128baa910c818, 0x4598601cf714314a6151c4cb3d76d3, 0x2098e40c49233ce30b396b6518e50c, 0x251ba69ae96330b91c10cbee7a6bad, 0x4598e28622c35c74cb6616d32d371b, 0x8eb8238a37a61c699e].span();
+    assert(replay(4, 0, home, away, 346, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_0_seed_11_509_moves() {
     let home = array![2, 11, 3, 8, 11, 8, 3, 1, 3, 2, 11, 2, 10, 2, 8, 0].span();
     let away = array![3, 2, 2, 8, 0, 11, 2, 8, 3, 1, 3, 11, 10, 2, 8, 11].span();
     assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
-    assert(
-        army_root(
-            home,
-            array![
-                0xc40520b10000, 0xfe7f55780000, 0xc2e925270000, 0x1f5a3e0a0000, 0x92b1b640000,
-                0x4b4ace1b0000, 0x241ce5040000, 0x23e3300f0000, 0x94e72d210000, 0xfe3796620000,
-                0x324cd2c30000, 0xf284ada20000, 0x3c63d8040000, 0xd2c08d160000, 0x7da280530000,
-                0xdf8c859d0000,
-            ]
-                .span(),
-        ) == 0x7908de0637301e12b9fe52288e7864f903734f1cdffb9903551f3ff203e897f,
-        'root',
-    );
-    let moves = array![
-        0x51599e3146dc35d8db50c6a231489a, 0x39649325159555479658e69239689a,
-        0x755bad08ab6550c54d28996658e4d2, 0x31496d5156da25171b554ad3459b6e,
-        0x5564eb2516da51c69b449b5d0c299e, 0x4e376528249a0839e64493555936a2,
-        0x513bad71489a08169204934c25154d, 0x38dba60427558db79d2899a724ab6e,
-        0x6e354d20975c08179d24a75e34e95d, 0x396bad8db9ae2486a208a51c282714,
-        0x8e29e628234e6e389a51c7654d471d, 0x71db4d0016da59e96d08ab6e04969b,
-        0x71db65796ba68a369b75c9a7282b2d, 0x4e351504031455399e4d5aee8d36dc,
-        0x5159e671455d75c96d8e250c24a714, 0x241ba689251c4914d44524932099a7,
-        0x2883144917a6513b2b4529a5494b6c, 0x28230d48a34c0928eb49aae34d275e,
-        0xc2b6508aaec55d96d4524db209513, 0x837145957a669b9ae0088e26516e3,
-        0x6d94d248a96d75c5132828eb0408a3, 0x8a7654db6e349369b29249a001b5d,
-        0x699bad65a99e51c9e67149a555695d, 0x452ba67149ae59554d0403550c27a6,
-        0x45375e289b2d6e38e249ab6e25134c, 0x8a89a69b96d55d99e452796251b6c,
-        0x1966515ae3491bad64930d8e2b65, 0x83b6e45948a2828eb4d49a76dc692,
-        0x71d9a5042b2d25930d75e34c65b7a6, 0x248b2d209ba6251b6c6d39a5649966,
-        0x4eb95d714292449bad75caec50cb6e, 0x4599a5251b6c289b2b24a69bad349a,
-        0x99e6e37a69ae44171b2009666516dc, 0x89ab650c271d08a59e7a6b2d05175c,
-        0x4e37965158e255db6e251bad44975c, 0x8354d6ebb6c8db355554b2d452aec,
-        0x28254d0817968db3550c2badae359e, 0x8ab6575e96d692ae3515b2b493b6e,
-        0x9a58eb51296d4d4b6c48a71d282bad, 0x49ba651335595d75c5548a349ab6e,
-        0x355b9608155430d5ae79dbad7659ae, 0x425134d258e08a38d28299e2489e6,
-        0x871d7557a62008e20014d454d34c, 0x2923a649aae369271d4939ae04075c,
-        0x20978e6dc9ae692ba608399e48ab2b, 0x714515001b2b083aec0c26e35568db,
-        0x51355d65aaec69975c49a71d4db75c, 0x24ab6c79db2b282aec4d2b2b59e755,
-        0x6dcbad31459e04951334c31496d556, 0x49389a69d38b251b9e75eb2d5247ae,
-        0x30476d50c7a64d418e69b452b6c,
-    ]
-        .span();
-    assert(replay(home, away, 509, moves) == 1, 'winner');
+    assert(army_root(home, array![0xc40520b10000, 0xfe7f55780000, 0xc2e925270000, 0x1f5a3e0a0000, 0x92b1b640000, 0x4b4ace1b0000, 0x241ce5040000, 0x23e3300f0000, 0x94e72d210000, 0xfe3796620000, 0x324cd2c30000, 0xf284ada20000, 0x3c63d8040000, 0xd2c08d160000, 0x7da280530000, 0xdf8c859d0000].span()) == 0x7908de0637301e12b9fe52288e7864f903734f1cdffb9903551f3ff203e897f, 'root');
+    let moves = array![0x51599e3146dc35d8db50c6a231489a, 0x39649325159555479658e69239689a, 0x755bad08ab6550c54d28996658e4d2, 0x31496d5156da25171b554ad3459b6e, 0x5564eb2516da51c69b449b5d0c299e, 0x4e376528249a0839e64493555936a2, 0x513bad71489a08169204934c25154d, 0x38dba60427558db79d2899a724ab6e, 0x6e354d20975c08179d24a75e34e95d, 0x396bad8db9ae2486a208a51c282714, 0x8e29e628234e6e389a51c7654d471d, 0x71db4d0016da59e96d08ab6e04969b, 0x71db65796ba68a369b75c9a7282b2d, 0x4e351504031455399e4d5aee8d36dc, 0x5159e671455d75c96d8e250c24a714, 0x241ba689251c4914d44524932099a7, 0x2883144917a6513b2b4529a5494b6c, 0x28230d48a34c0928eb49aae34d275e, 0xc2b6508aaec55d96d4524db209513, 0x837145957a669b9ae0088e26516e3, 0x6d94d248a96d75c5132828eb0408a3, 0x8a7654db6e349369b29249a001b5d, 0x699bad65a99e51c9e67149a555695d, 0x452ba67149ae59554d0403550c27a6, 0x45375e289b2d6e38e249ab6e25134c, 0x8a89a69b96d55d99e452796251b6c, 0x1966515ae3491bad64930d8e2b65, 0x83b6e45948a2828eb4d49a76dc692, 0x71d9a5042b2d25930d75e34c65b7a6, 0x248b2d209ba6251b6c6d39a5649966, 0x4eb95d714292449bad75caec50cb6e, 0x4599a5251b6c289b2b24a69bad349a, 0x99e6e37a69ae44171b2009666516dc, 0x89ab650c271d08a59e7a6b2d05175c, 0x4e37965158e255db6e251bad44975c, 0x8354d6ebb6c8db355554b2d452aec, 0x28254d0817968db3550c2badae359e, 0x8ab6575e96d692ae3515b2b493b6e, 0x9a58eb51296d4d4b6c48a71d282bad, 0x49ba651335595d75c5548a349ab6e, 0x355b9608155430d5ae79dbad7659ae, 0x425134d258e08a38d28299e2489e6, 0x871d7557a62008e20014d454d34c, 0x2923a649aae369271d4939ae04075c, 0x20978e6dc9ae692ba608399e48ab2b, 0x714515001b2b083aec0c26e35568db, 0x51355d65aaec69975c49a71d4db75c, 0x24ab6c79db2b282aec4d2b2b59e755, 0x6dcbad31459e04951334c31496d556, 0x49389a69d38b251b9e75eb2d5247ae, 0x30476d50c7a64d418e69b452b6c].span();
+    assert(replay(0, 0, home, away, 509, moves) == 1, 'winner');
+}
+
+#[test]
+fn layout_1_seed_11_526_moves() {
+    let home = array![11, 8, 2, 8, 2, 10, 2, 8, 3, 1, 2, 3, 3, 11, 0, 11].span();
+    let away = array![0, 2, 8, 10, 3, 11, 2, 2, 11, 3, 11, 3, 1, 2, 8, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4fdd1e790000, 0xe14deb30000, 0x97c665b80000, 0xc26b75470000, 0xcf0a7c7f0000, 0x7d6f2af40000, 0x1f8d2f310000, 0x8445524c0000, 0xfe5230b00000, 0xb41097420000, 0xd078590000, 0xd1fe504d0000, 0x229703b0000, 0x684338210000, 0xaed169350000, 0x2d38236a0000].span()) == 0x3f08a2660a6cef7704e030f1f0cce7137ebbe6a91a16d956e05dfc31a536a13, 'root');
+    let moves = array![0x2d39df3ce724459ae325191c3968db, 0x65891c314aea5cf6da1d7aab0cb7e7, 0x50c9a50837d73969df05196459569b, 0x6615df61986918ea6a314aab4496da, 0x3869a73df7de0499df2cc7e7241966, 0x25171b58e92c1dfb244cb9257c79e6, 0x4508a41878db6519a74596d37de796, 0x41859e7a69d78599643ce8a338f922, 0x8386265179f0c28a134e5cf3966a2, 0x10c5c730d8a11c6b2459e9256103d7, 0x7a68a151c4cb2c38620c4b249a792c, 0x25192c4507de41179f4497de5561d7, 0x45085938f91c41196471492c449b24, 0x5957de18e2d345079f9a5a29411a61, 0xc259e2c3b243ceaa23865df0cb796, 0x427a608192310c8eb25189a30baec, 0x30d8eb38faec34eb2455686939ea6a, 0x5156a27968a10c2869083a61597aa2, 0x3c7aea2d34db9a76e355489a9e699e, 0x515aa94186a26107a634ca6a418aab, 0x59e9237968e259e89a08351c610714, 0x5d66584118eb4496e378e8e4554aea, 0xc25cf59e61030d3d74db7cf459ae3, 0x30441144986250c8aa7963df251aab, 0x3d7a681cfaa95d699e597450083a61, 0x10c8aa6d3619651aab449aea251418, 0x241b2459e9225158db4507a6314a29, 0x4cb72434c6dc3c792c04971b5cf6e3, 0xc4a6a2d3aa9554a684119a79df7cf, 0x38d6dc0cb65a1039e699e69b7a6a29, 0x51c3cd9669a735565a19671b450699, 0x79f69941838d3049647cf34e251925, 0x513a2910369972465a4499254d4a68, 0x58669979f6587de6da610355554a68, 0x2418db31c5d63cd65a50c5577de869, 0x90c8aa1cfaa27248a141161992358e, 0x3c76da1cf6103c76a21038590c4658, 0x3df92551c96411441830466134f396, 0x4930e4db50c71a6990c45948e4610, 0x69c9254d434f6d33cd10396492338f, 0x9236998db41818e65a0c25cf7243d7, 0x796b2b50caec1c66a245089a6d3b1c, 0x7d769b2c33cd3556da08171438d65b, 0x4d46a245991c411b2430452c0cb89a, 0x54d72459e6da5df34b10330d2d334c, 0x30469b7cf6101876da8e491c34c69b, 0xc28eb0837243d7ae30c241192c6da, 0x30b91c7a635599e6a279f8a310c2cd, 0x4db9e66196517de8db2cf45965871a, 0x59e6995efaa279689a1c692365a964, 0x396859049608b2d69b2516583ce89a, 0x18ea61386ae318e5452516da51c8db, 0x9ae4115978e27a6450].span();
+    assert(replay(1, 0, home, away, 526, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_2_seed_11_520_moves() {
+    let home = array![8, 2, 8, 8, 10, 11, 3, 11, 3, 2, 11, 0, 2, 1, 2, 3].span();
+    let away = array![8, 11, 0, 8, 1, 3, 8, 3, 2, 10, 11, 11, 2, 3, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x94bf1c3d0000, 0x9a0f695f0000, 0xb194105f0000, 0x84c8ca530000, 0x7c477a9c0000, 0x5cd183990000, 0x3dfe64af0000, 0x4b6def820000, 0x587fcce80000, 0xd067de60000, 0x8b3db3990000, 0x723b6f570000, 0x1a052a1e0000, 0xf4cebee10000, 0xf45208b40000, 0x31b9168b0000].span()) == 0x440d38efae9ea0ea2f3a5b2ad0d12130d7b5ebdf151eb1a8f852343268ac7e4, 'root');
+    let moves = array![0x24859e411b9630d7d721079f35599e, 0x20086210c49100869245979620989a, 0x10c892248b2d210ba6008818304b6e, 0x6a25df65a4911444504089ae209a20, 0x34c620304828556a6189a59e105452, 0x408a2959e5df2107d730d79d699418, 0x5d549a3d779d25175e200a687a6862, 0x5cf8213047de10c79655775e450a29, 0x25982164986038c92c75579635d597, 0x44969965158e00886035582154d860, 0x35569255d89a99e65110c8e430da61, 0x41861910549a7967d718e38d1445df, 0x3d75df1c68a31874691c6658610862, 0x38fbee450a683c7923411ba65cf8e2, 0x10369959792c461a29251b240c47de, 0x5df6511443551057de14479f55689a, 0x1858212009ae58ebaf85954d7d76a2, 0x3d7ba65df45969886965aa68008620, 0x6513452006a214689a459661411b6e, 0x30db2d6999233968e461a651450859, 0x41182184992326149a4498e4651452, 0x3ce8e47d780834ca615cfa20755859, 0x75562030d8593d76585cf21055d923, 0x20062010c69838f79d008651452821, 0x5568690c48a359581855699e58e8e4, 0x10342079d75559e7a6491449248619, 0x7d76922108215dfa684595560c465a, 0x65a860755a2910355640899e5df595, 0x628bee218ba60c485940882121079d, 0x865862079d103862a18a617d775e, 0x20079f699491146ba682199e185144, 0x658b6c54d62034c99e86289a304105, 0x862b2d38d75e6194523552488a17a6, 0x45959e8516584496998a179d651490, 0x4524a218514d25182134e412669b6c, 0x5978e41059aea688515d692c146b2d, 0x18eba6821418396210a2089a144619, 0x386651200450008b6e8288e2860923, 0x2484001c6b2d209baf1856190088a1, 0x8288a3209bafa2065838686218ebee, 0x18e92c8218e45866101879aea20008, 0x920b6e82499e146ba68a0459862796, 0x1056208a1418862209251bee821ba6, 0x6586101449ae10c821859bad304658, 0x146b246589ae1857a6620251459baf, 0x65a92ca208696194088285a61056a2, 0x692b2455da6110575e491449144996, 0x699210a2982149a860304bad828b6c, 0xa2a595a686194507a674d41865a34c, 0x6a292314d30434c8625df89a3967dd, 0x7e77554182413ceb2434c65a595bee, 0x8eb92c8a3796bee99e9ef8e21df545].span();
+    assert(replay(2, 0, home, away, 520, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_3_seed_11_544_moves() {
+    let home = array![11, 8, 2, 8, 2, 10, 2, 8, 3, 1, 2, 3, 3, 11, 0, 11].span();
+    let away = array![0, 2, 8, 10, 3, 11, 2, 2, 11, 3, 11, 3, 1, 2, 8, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4fdd1e790000, 0xe14deb30000, 0x97c665b80000, 0xc26b75470000, 0xcf0a7c7f0000, 0x7d6f2af40000, 0x1f8d2f310000, 0x8445524c0000, 0xfe5230b00000, 0xb41097420000, 0xd078590000, 0xd1fe504d0000, 0x229703b0000, 0x684338210000, 0xaed169350000, 0x2d38236a0000].span()) == 0x3f08a2660a6cef7704e030f1f0cce7137ebbe6a91a16d956e05dfc31a536a13, 'root');
+    let moves = array![0x30d9df3d749350ca923148a335d8db, 0x5548e234ca9a7554aa2d39a71cf4d2, 0x714a290836da30da6a0cb92351c692, 0x51c72454d91c0cbb242ccae33558db, 0x30baab386966042b242c392c187a68, 0x18e8694cb9e62d3b2b4d49a571daec, 0x3868620cb7e7241aec2d36dd7558a1, 0x2c36a255491c50c8e130b8a32cc8db, 0x838db3868a30499640cb6da18e755, 0xc27140439230c1b2b5159df3ce55d, 0x3d79262416dc0c28eb083aea5cf9a4, 0x839a55cf8a43d792c5cf8624db724, 0x30b8e21cf9672d3aab6dca613d7ae3, 0x3c78a30835150c28db54d9e534cae3, 0xc27e72ccaea38fb2b3146e30498e2, 0x1028aa08496410c92518e96630baa9, 0x2c38e230baec2ccb2b4db92c3049a5, 0x6e34939259660cb7e70819df724b2b, 0x386aec10349ab2469292c6dd96475b, 0x3ceb2434c4d29256a230d8aa34caab, 0x6e38e471b8a36dc92c0423558db54d, 0x95d4d25cf75b3d74938e27245cf91c, 0xc46dc50c71b30d49338f6dc3d79df, 0x1cf71b3ce9252d38628a34d40819a7, 0x2d3aa9103a614cb9e63c751c042b24, 0xc49a754d6cb4d2a6a355aec1cf554, 0x18eaa98e491c7558aa38671b187aab, 0x51c6da30d71d3558a3083862554513, 0xc2aa910cb2b3ceae3386a6a7148db, 0x38f8a10c46a2083aea9238eb51caec, 0x3ce8aa8e4aab2418621029a549a966, 0x8e27d75cf6d30c49e69234d4083a61, 0x34cae30495136924db304a29102b24, 0x49a92369b6dc89a8eb7142c338daac, 0x314a6a3ce4cb49a8a351c7246928e2, 0x50c9a71cfaa938d86234b5df6922d3, 0x3ce9553867655548aa24196618e7d7, 0x2d3a616a29df1874d238f75549a55d, 0x4995d3c75df4cb9a51c686989a7e7, 0x34eaa23865df51c7d718e9e671d765, 0x71d86275555318e8a10814d238d493, 0x3ceb2b51caea1c67d738fa29554a68, 0x38c92c1877d73149e60429a73555df, 0x2cc8a130b9a72ccaa930d5cf081a68, 0x34c96630d9df34e8e40430cb1c63d7, 0x18e96691c8622419a7724aea38f925, 0x42aa9081a6838db2b042a29765a61, 0x34eaecb2486992c9a5964a6a0818a3, 0x30db245158a155daa23557e754d9e6, 0x8aa75c6a29237149df0429a56e395d, 0x31471d0cb553aa95cf10c4d551c8e2, 0x4995d08171b7654cb35d89a51c75c, 0x5df755aab38b3d72ce38f7d7a6a3c7, 0xaec8638eb1c60494cb2412caae36d3, 0xb6e8d3b2d185].span();
+    assert(replay(3, 0, home, away, 544, moves) == 2, 'winner');
+}
+
+#[test]
+fn layout_4_seed_11_520_moves() {
+    let home = array![11, 1, 2, 11, 8, 3, 3, 8, 11, 2, 10, 0, 2, 3, 8, 2].span();
+    let away = array![0, 8, 3, 2, 10, 2, 3, 11, 3, 11, 1, 8, 11, 2, 2, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x3ece9e430000, 0x7fd7b3110000, 0x95d06d050000, 0xc6b389ac0000, 0x3a1e08fd0000, 0xadaed2920000, 0x9a756d80000, 0xe3c31ffe0000, 0xd08784ef0000, 0x1992e5600000, 0x38df98450000, 0xa2b9c7d70000, 0x4d32156c0000, 0xefb987d10000, 0x7c96b9300000, 0xb4792b970000].span()) == 0x24d2068cae02f6e9292058262b273496d8bae168c8e076c51c970e313015b48, 'root');
+    let moves = array![0xcb51c2caba639671428b91c2d399e, 0x839660c491c1039ae4d4796597724, 0x2cab6c28bb242d39ae38fba63ce99e, 0x8a7143ce7a65139a5282bed4dbba6, 0x8359e0c291c0837240cbb6e28291c, 0x597b655d6baf3d7bee2ca96d5cfbaf, 0x28bb6e724a616dc72c5d6b2d042859, 0x513bad0cb65138f8aa2caaa94d451c, 0x42bee0818a13d771b18e4594d4862, 0x38fb2491c8621464594cb6512d3baf, 0x28bbad103b6e2d365818561958e658, 0xc2b2410592c0816612ca9ae144619, 0x144b2d28b9ae345ba60c6b6c143796, 0x1447963ce8592c3bee38d59e105ba6, 0x282b9e14458e08aa611059a738f9ef, 0x28b99e0c5b6c1036512caba60cb7ae, 0x282a615978692c3bad5d6bee08a9e6, 0x1449ef042aa908aba61057ae1449a7, 0x8165110545914dbee28b966345996, 0x10559e1449e608abad2c3b650c29a7, 0x28b8590c29665d69ae081bad042b6e, 0x28b8a1144a6a0c5aa92ca9a7143a6a, 0xc2b6e345ba6083b245cf9a53d7926, 0x834590c49ae2c3aa2105baf14d658, 0xc46195136511037a64cb8690c292c, 0x8191c0429a508a8a1597964714bad, 0x59e4595d665808a9e6103bee282724, 0x4cb651083a6a0c46dc2c371b0c26dc, 0x2d39a70428594cbaa97966612d3859, 0x8138f59e6613d79a55139664cb9ef, 0x1969145868a151345919671b4d4862, 0x1038a10cb8622c3be70c2a6a34e964, 0x146b6510585914466134e86238dbaf, 0x10696d18ebe73866514db6dc1849e6, 0x185aa21448a11059e66d39a50c4619, 0x18591c38d8691469ef0429a708371b, 0x18e8694d451c586a610428aa081724, 0x396ba659e8aa796aa299ea617a6bee, 0x345b6514d9663459ae14d85934e658, 0x185baf39692c14d66958eb2d386aa2, 0x2d396418e6195d6a6a7a69a7586b6e, 0x58e9647969253868aa99e658597aa9, 0x34565814da6134e9e6396bad28b619, 0x14645959e6692cabee1859a514d859, 0x58e91c38d71b3458627966d34cb661, 0x5d6459081a5118e86259e8a1396964, 0x423ce386baf59746118e851386661, 0x14692508165118e38f042859081bee, 0x28b65138645918592c2caba6282b24, 0x9aea510cb4cb7a6aa908a4495cf964, 0x2d391c7a64490836d304271419eb65, 0xb2b8a1b6c50c0cb9649ae714bad50c].span();
+    assert(replay(4, 0, home, away, 520, moves) == 2, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_1_23_moves() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x5546084db89a5959a73968182d39df, 0x6da9965247d7554b65513966355859, 0x3c74db5cf].span();
+    assert(replay(1, 4, home, away, 23, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_2_47_moves() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x51565128b8182106194d4a202d3818, 0x28b7d72db9df556ae308a89a4118db, 0x51c6193146dc049a612ca449597862, 0x14d4355b2b2d36d30cb24a3d78db, 0x3c75565cf28b30d10c50c].span();
+    assert(replay(1, 4, home, away, 47, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_3_27_moves() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x3d74cb4509642519236496d32598db, 0x59e8593967e74119df355ae30cb8cb, 0x24108a449289aab18e651].span();
+    assert(replay(1, 4, home, away, 27, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_4_42_moves() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x71b6d32d38db14da2035561a31c818, 0x3146107248186dc65a34c619251698, 0x185a2954d99e39e408459a6828b859, 0x3969237248591c6b6534e96451ca61, 0x12c69b].span();
+    assert(replay(1, 4, home, away, 42, moves) == 2, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_5_73_moves() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x59571b55661025191c515859314818, 0x17d74599df0406580019640496d3, 0x355bee04991c248b65556baf200be7, 0x34c82114dbad289a205539962518e4, 0x4615d659ebe724a85950c7143149ef, 0x7a638d00161914d58e1c64cb185ae3, 0x55465a5955df19691c9a57d72099df, 0x144860345].span();
+    assert(replay(1, 4, home, away, 73, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_6_103_moves() {
+    let home = array![2, 10, 2, 8, 11, 3, 2, 3, 8, 1, 3, 2, 11, 11, 0, 8].span();
+    let away = array![2, 8, 8, 2, 3, 0, 11, 3, 11, 3, 8, 10, 2, 2, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x7a65bc550000, 0x968c683d0000, 0xf71c2a070000, 0x98a8bdfc0000, 0xfd45a82a0000, 0x6c1bfa4d0000, 0x25d15cee0000, 0x7bbb7bb10000, 0x2f5fe6640000, 0xc121ae3c0000, 0x9edae5eb0000, 0x82e078650000, 0x4b4634880000, 0x70de9cbe0000, 0x5229e4590000, 0xdab8f570000].span()) == 0x661620b8163eeeba24a0886b1c98d0ccf44b75bc0b3fdf78fae22130029528b, 'root');
+    let moves = array![0x499962518aa34c9df714aa231c89a, 0x836995138e20c259e0818603d7810, 0x5158a3314aa210cbe75d689a30d658, 0x69b85965a69b459a611cf7d7042619, 0xc4a203d78622cc44959e8214db411, 0x2d365a28b8212cc86030b8210839e6, 0x51c89a55678e10c4d431469b24a6d3, 0x28b4db0016d30c48db31c6dc724859, 0x4db7143558db2d399e59e6dc051ae3, 0x51c44931465110c69b8e47966e3515, 0x54d72458e].span();
+    assert(replay(1, 4, home, away, 103, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_7_93_moves() {
+    let home = array![11, 11, 8, 2, 3, 3, 8, 2, 10, 1, 0, 2, 2, 8, 11, 3].span();
+    let away = array![3, 8, 2, 8, 3, 2, 2, 0, 11, 2, 11, 1, 10, 8, 11, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x5faad4430000, 0xb47a43910000, 0xa2897a900000, 0x6ff52bd0000, 0x76f4020d0000, 0x30052f20000, 0x4c0173210000, 0xeb4dc2530000, 0xcbf19a640000, 0x9e4268910000, 0xf7b7c8290000, 0x8a4fb7950000, 0xd2a7af910000, 0xcb4cec340000, 0x6fd1a6f50000, 0xe05679230000].span()) == 0x65be2fa12d42f1eaf55ec930f00e5459f50a55fe0bafbfe51196422cea951b3, 'root');
+    let moves = array![0x2597de3558db55489a30d5df3559d7, 0x4cbb6c2d36a23d7b2b450ae365191c, 0x24199e049b6c1447a65d6b2d10c9a7, 0x30b9e64115cf6107d74189642d379f, 0x10c89a4db99e34569954d65a4496d9, 0x5136991039663557240c465114d925, 0x597be708379f3043d71059e60c49a7, 0x30bb2d2cc7141447d711c8e50c291c, 0x14db6c1855cf0498e410365a251ae3, 0x3c755469b].span();
+    assert(replay(1, 4, home, away, 93, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_8_104_moves() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x2099142517e739689a54d8db3559df, 0x5578624598a44188e2595ae3010513, 0x8597de3146dc66179f5d69233ce99e, 0x18e79f5547d738faa22518a15159df, 0x30bbe72899ef2ccbe73554e36108e4, 0x3ce71b38f5df3ce6e32ca7de3868db, 0x210a292d391c28b859658aab408a6a, 0x18571b24a6d359eaea4595cf14d7d7, 0x51c6992cc79628b9df4d46d3513ba6, 0x459554146a6141199e7245955548cb, 0x96d6519252ca].span();
+    assert(replay(1, 4, home, away, 104, moves) == 2, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_9_167_moves() {
+    let home = array![10, 11, 8, 2, 2, 8, 8, 3, 0, 11, 2, 3, 3, 11, 2, 1].span();
+    let away = array![11, 3, 3, 11, 2, 1, 0, 8, 8, 8, 2, 10, 3, 11, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4ee53bd10000, 0x32626f080000, 0x33eeaba60000, 0x3b3af6040000, 0x7fb171580000, 0x59144bde0000, 0xf9486f5a0000, 0x18105fe00000, 0x20cf89810000, 0xaad3c8ef0000, 0x7db024bc0000, 0x38ecddd30000, 0x366c31230000, 0xf1afdc190000, 0x82207e5d0000, 0x2b31e3960000].span()) == 0x2c641f2620bdef25961cbc36b12405a76260d9afe8e6205b428cf5cff4de500, 'root');
+    let moves = array![0x2d389a4507e720979f2519e639699e, 0x28b69920979658e9a52489663df99e, 0x38f99e08a9237149e651c6584d48e2, 0x2098eb408ae32519643148db513597, 0x1446999df89a7e791c4508e410c923, 0x55692504261938f65a3ceaa2515b24, 0x31444908179f58eaea7e7651248966, 0x42b2b4d4aec5136a24d4aab5158a3, 0x10c71a3ceaea3966dc9df7de2d3724, 0x24a9a551caab28924145065a411699, 0x4d48e430baab289ba658eaea38f92c, 0x418923449aea2519a708a8e25568a3, 0x44989a71469950c0422518eb210966, 0x411ae32488e44496a25958a3251aa2, 0x3d7aa26109673049e53968aa5139ae, 0x210818418b2445991c11c0837deba6, 0x38658e3ce5549df4db5cf].span();
+    assert(replay(1, 4, home, away, 167, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_10_315_moves() {
+    let home = array![11, 2, 3, 2, 11, 3, 2, 10, 0, 3, 8, 2, 11, 8, 8, 1].span();
+    let away = array![2, 11, 3, 8, 11, 2, 0, 8, 2, 8, 1, 3, 3, 11, 2, 10].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x6515838d0000, 0x43a2d30c0000, 0xcf049e400000, 0x842592e50000, 0xc43eed920000, 0x939a3a760000, 0x59ce43660000, 0x759a14c30000, 0xcef8c8ea0000, 0x35e4233e0000, 0xf01c31190000, 0xbbf2f3170000, 0x835186a70000, 0xcc69bfd90000, 0x47a01c150000, 0x44a4f08a0000].span()) == 0x255968cf359a6ab55a025778a241cc1fafb7cf24f2432b9ed889e774808feaf, 'root');
+    let moves = array![0x3c78d379f7d71cf6e33ce8db39e9df, 0x2106511cfa613ce5d638f8597e74e3, 0x4086e3314aa90108594188db396595, 0x31499e71b4502cc86251c6613c78aa, 0x1cfaa95955546dc7a650c41861aa61, 0x6e36109d799625151320089a69b8cb, 0x5df6e38eb4113c75a6449aea0084db, 0x5568591cf658ae36d39df8db7e7699, 0x2004498e2be724899e210a613d74db, 0x59ea9a55678e5958eb69b86989a6e3, 0x6d399ebe7aa97ef6517969e6408a6a, 0x5cf6a26d3aea4db79f314aa99efa6a, 0x59e4592108625cfaab71b8a13d77e7, 0x5958a33c7248556aab4119e6515aea, 0x6e32090cb39669b2cc6da8e2450a6a, 0x4db6a24116da0c269b008aa908389a, 0x8a8aa28b9a72cc31469c50c6da314, 0x79f24a282b6e314aa271b513450ba6, 0x7d75cf083a612005972d34db6dc89a, 0x20979f008b650c2aea4cb96d5d699e, 0x400aa9450b6e513bad5975df4117d7, 0x5156988eb96d2c36515d63ce554610, 0x7a67e759e61950c28b0089a54d49e6, 0x8eb2d31cf9df556597314396ae36da, 0x20065bbe78699efa6a5156a2be77de, 0x9df6d850c8a158e8e25548a33c74cb, 0x7e78db2102e300879651c418714619, 0x25159e28b6e308a6a240045931465a, 0x71b4cb4498a38eb65aae361038f8d3, 0xc2796008aab3d74112cc4499ae851, 0x1cf4495d669b2188d36daaa230ba6a, 0x38645958e251966].span();
+    assert(replay(1, 4, home, away, 315, moves) == 1, 'winner');
+}
+
+#[test]
+fn nightstorm_seed_11_534_moves() {
+    let home = array![8, 2, 8, 8, 10, 11, 3, 11, 3, 2, 11, 0, 2, 1, 2, 3].span();
+    let away = array![8, 11, 0, 8, 1, 3, 8, 3, 2, 10, 11, 11, 2, 3, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x94bf1c3d0000, 0x9a0f695f0000, 0xb194105f0000, 0x84c8ca530000, 0x7c477a9c0000, 0x5cd183990000, 0x3dfe64af0000, 0x4b6def820000, 0x587fcce80000, 0xd067de60000, 0x8b3db3990000, 0x723b6f570000, 0x1a052a1e0000, 0xf4cebee10000, 0xf45208b40000, 0x31b9168b0000].span()) == 0x440d38efae9ea0ea2f3a5b2ad0d12130d7b5ebdf151eb1a8f852343268ac7e4, 'root');
+    let moves = array![0x34c5df619ba62487d721879f31c99e, 0x34eba62005ae00879f38d7de209996, 0x14d7d724899e200bad00889a396b6e, 0x3d76d371459518e5d65ae79f3458db, 0x5134db38f6d365891cba64db1c654d, 0x3c78634db6dc14d7de31472498e355, 0x5cf5563c77de18579f1cfb6e619821, 0x45089a2517961c65956496a250cba6, 0x3559ae7d78a338f8e25df8603d7554, 0x3c78a15df5a60088e2210859411a61, 0x3d786238699e7cf82818ea2930db2d, 0x4497960087de5548a118e51320079f, 0x54d6192518621c665835559450ca20, 0x38fbad5c7b6c4189ae597ba65d68a1, 0x18e7243d7923386b2d209b6e18e862, 0x4504d424851c1878211c68695cfa61, 0x31492c355a68396ba6658513619649, 0x3d7bee411259556a2058eb2410c869, 0x5cf7142098280c4859386661515baf, 0x248b6e58ea6131499e62051554d92c, 0x6da699828b2d20955651ca29450658, 0x248ba6828a29355a6871b79fa20594, 0xa204d42488e42097d755650c411b6c, 0x21051c14d5d64499231037ae59599e, 0x4499ae251a686d37144dbb2d6d3ba6, 0xc451c5d68db3d78694085df251597, 0x6a28a31858e4209ba634c3141036e3, 0x55699e597b6c0c479f248a6138d7de, 0x408bee200b2d1038694508db1c67a6, 0x1466dc3d772418792c5cfb2459e92c, 0x3048db4d4610103b2489a9230c4515, 0x4d4baf2096e3396a6151392c34e418, 0x89aba618572450c61000854d6a29ae, 0x30d34e79f8db5957d78218695cf411, 0x6a24501c618e24890c2003867debee, 0x859818146a208e465a8a391c187b24, 0x1c6b6c7de41120931479f89a1856a2, 0x6586203c750c008bad79f724922a61, 0x18769b21099e248a612006e31cf869, 0x658860408bad619796209828008b6e, 0x10c91c6998e26206d31c682189a314, 0x6d9ba665ba290c4b6e81859e3c78a3, 0x1035cf50c71b314515210b24556a68, 0x7d772420991c14d860355a29248554, 0x105b2434c92c2488215df51c304a68, 0x4118db6588696204497d76da14d714, 0x3049234618e410565a144699185923, 0x6613c78597a64116dc1c69ae6108e2, 0x65a50c85972458e6d38184db34c38f, 0x828a6814d24a210923620a2039698e, 0x6203c75131c6418b6c3144cb59ebad, 0x6e371ba6a185a2991c821b244db8db, 0x54d6995df10334c14411c1c58e4144, 0xb2b89a92c661].span();
+    assert(replay(1, 4, home, away, 534, moves) == 2, 'winner');
+}
+
+#[test]
+fn railyard_seed_1_14_moves_control() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x30b6d371461b6dc99e4db8182d39df, 0x4db6dc2d34db].span();
+    assert(replay(1, 1, home, away, 14, moves) == 2, 'winner');
+}
+
+#[test]
+fn railyard_seed_2_27_moves_control() {
+    let home = array![2, 2, 3, 11, 2, 2, 8, 10, 11, 8, 0, 8, 3, 11, 3, 1].span();
+    let away = array![10, 11, 3, 0, 2, 3, 11, 2, 3, 8, 2, 1, 2, 11, 8, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xfb8ccda00000, 0xc405bf270000, 0x367cf76d0000, 0xe250adf00000, 0x50d51430000, 0x650b21720000, 0xbbb568320000, 0x5fb8688a0000, 0x1df2095f0000, 0x9c87600c0000, 0x3230f2600000, 0x11681c7c0000, 0xb44f1bd20000, 0x330234940000, 0x5f820beb0000, 0xa99568960000].span()) == 0xb7a1e07801bc27e8d54d1e1802f51cc0e011116aba32c36ffc6e2e00872b08, 'root');
+    let moves = array![0x2d389a3149e661051541899e210914, 0x3d7b2425181008a86228c55451c69b, 0x859008a6128b91c1cf89a].span();
+    assert(replay(1, 1, home, away, 27, moves) == 1, 'winner');
+}
+
+#[test]
+fn railyard_seed_3_31_moves_control() {
+    let home = array![11, 11, 3, 3, 2, 11, 2, 10, 8, 2, 2, 3, 0, 8, 1, 8].span();
+    let away = array![10, 3, 8, 11, 2, 3, 3, 0, 11, 8, 1, 2, 8, 11, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xb178668e0000, 0x4b3ed4030000, 0xa3069b1f0000, 0x292bd1fb0000, 0xe3c75df50000, 0xdcbb867e0000, 0x10b68e50000, 0x8bac65c60000, 0x4af060410000, 0x66d29ca80000, 0xd275cafd0000, 0x6d300af10000, 0xb9a40baf0000, 0xf5f37b220000, 0x85e4ae90000, 0x33c4460b0000].span()) == 0x1e177a54449ec33961e7447bae4adb37967af47f1c5276cb55558370fac312a, 'root');
+    let moves = array![0x28979f10c6a2314ba625199e3d789a, 0x11491c556bee304aea515aa25cf89a, 0x5134db3d76d3049aab24a8a42d38db, 0x714].span();
+    assert(replay(1, 1, home, away, 31, moves) == 1, 'winner');
+}
+
+#[test]
+fn railyard_seed_4_41_moves_control() {
+    let home = array![3, 11, 2, 3, 8, 11, 3, 1, 8, 2, 8, 2, 2, 10, 0, 11].span();
+    let away = array![2, 0, 3, 11, 8, 3, 8, 2, 2, 3, 11, 2, 10, 8, 11, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4b721f350000, 0x7ea14e5b0000, 0xe8698db60000, 0xbcf4bda80000, 0x26235b130000, 0x7c8291d10000, 0x747feb880000, 0x9ca0db060000, 0x8d1ba14d0000, 0x350f998f0000, 0x4fe4e3a50000, 0x5059f8930000, 0x6c8b8740000, 0xdf0c8a560000, 0xe25394620000, 0xf8b764be0000].span()) == 0x4ceed0637f37e20848144b47f9b3e90f0e365d2602337cca0bfd73840312724, 'root');
+    let moves = array![0x4499a70085952517966109e621899e, 0x21081841165b1446d910c69b31489a, 0x71b6d33044db3d7a2051c6191056d3, 0x6d39e62d3a2034c91c71b5546dc828, 0x8db].span();
+    assert(replay(1, 1, home, away, 41, moves) == 1, 'winner');
+}
+
+#[test]
+fn railyard_seed_5_61_moves_hq() {
+    let home = array![3, 3, 11, 2, 8, 2, 3, 8, 0, 8, 11, 2, 1, 11, 2, 10].span();
+    let away = array![2, 8, 10, 11, 11, 3, 0, 2, 11, 3, 8, 8, 3, 2, 2, 1].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xb188770d0000, 0xe3f382e20000, 0xa4abc3890000, 0x314645d80000, 0xefff43990000, 0xdc9a56a30000, 0x9197192c0000, 0x37bb3790000, 0xbd0c48850000, 0xf962ead50000, 0x4284df610000, 0x45e6a600000, 0x63ee05320000, 0x20fbeaec0000, 0x894feaa60000, 0x2df9e9e60000].span()) == 0x79d3cc4e673e65e347d8f324eb3d13815be4eb11dbcccc8f2a14fa364805902, 'root');
+    let moves = array![0x3ce620595b2439681828b91c2d39df, 0x314a613ce7de2ca85938f71b1d7be7, 0x28bb242ccba64cb9a77c792c5df9ef, 0x55491c39699e1cf79f513aec24a818, 0x25185904965a355bee3df9e659eb24, 0x55478e3555540495950015d614d7d7, 0x386].span();
+    assert(replay(1, 1, home, away, 61, moves) == 1, 'winner');
+}
+
+#[test]
+fn railyard_seed_6_75_moves_control() {
+    let home = array![3, 11, 2, 1, 8, 2, 3, 10, 3, 0, 8, 2, 11, 2, 11, 8].span();
+    let away = array![0, 2, 11, 11, 2, 3, 8, 11, 2, 8, 3, 8, 10, 2, 1, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x753dff750000, 0xaa4d554b0000, 0xb2d6b0020000, 0xf12c03a40000, 0x4a217090000, 0xd22787590000, 0x62cbf3a30000, 0xcb4d429c0000, 0x60972b100000, 0x48a880810000, 0xf04922bb0000, 0x177dabb70000, 0x812796d90000, 0x9958ea960000, 0xea00a9ad0000, 0xcf49d4fe0000].span()) == 0x4819ee990e67be331393b9d89e83c31942108e3ae3de0244dee839156947a00, 'root');
+    let moves = array![0x3d769830b71b2d389a45096425191c, 0x51361a4d455634cb6538f515209914, 0x55658e355aa23d796614d6985df99e, 0x58e81830d6081853555cf9a541138d, 0x6d35954db5563148aa14696610c6dc, 0x3552093ce61938da201859a334c8db, 0x248be738d9df04989a7deaa2144818, 0x71428999e2109e6].span();
+    assert(replay(1, 1, home, away, 75, moves) == 1, 'winner');
+}
+
+#[test]
+fn railyard_seed_7_30_moves_control() {
+    let home = array![2, 2, 11, 10, 3, 11, 3, 8, 11, 0, 3, 2, 1, 8, 8, 2].span();
+    let away = array![11, 2, 2, 0, 3, 3, 3, 11, 2, 8, 2, 8, 11, 10, 1, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x48bb89630000, 0xd7049fdc0000, 0x579f49700000, 0x451b2b260000, 0x86b722320000, 0x233887c00000, 0x681d00970000, 0x13b9e9730000, 0x639d1c6f0000, 0xe4af76f70000, 0xaa5463e90000, 0xe862db0c0000, 0xf20cb78e0000, 0x10c6c1030000, 0x4d43b13e0000, 0xf1f2ac8d0000].span()) == 0xc12045677b046bce6b8d725ba49378b02d1d86f2972c566ba8a7a7f197b6d9, 'root');
+    let moves = array![0x8a61c3d7818210be728b8512d39df, 0x2516dc71465b51c6d34d445940871b, 0x61b7962187cf0429df5d67de2d34db].span();
+    assert(replay(1, 1, home, away, 30, moves) == 2, 'winner');
+}
+
+#[test]
+fn railyard_seed_8_63_moves_control() {
+    let home = array![1, 3, 11, 3, 3, 11, 8, 2, 11, 2, 2, 2, 0, 8, 10, 8].span();
+    let away = array![0, 2, 2, 3, 11, 3, 8, 8, 1, 2, 3, 8, 11, 2, 11, 10].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x96f1487d0000, 0xc6e9cea0000, 0xa08cd0950000, 0x7dd374cb0000, 0x8cfd7d360000, 0x3ab11df30000, 0xfffed01e0000, 0x427174d60000, 0xc617e7e80000, 0x903fdc00000, 0xa26f379a0000, 0xfd11c95e0000, 0x9e31ba960000, 0x6f7d201b0000, 0x2e64d8b0000, 0x466a052b0000].span()) == 0x17e3d85e380eb3e0bc9f3b91b499af3beaff4774a61cf338fc3b988e1159f1d, 'root');
+    let moves = array![0x515ba64d49a72d36582898592519d7, 0x4507de3559e655679f20999e24ab6e, 0x4d471b5136dc7148db51c9a7554a61, 0x51c71b4d45d65136dc4d471b5136dc, 0x14dadb6dc7144db6dc5134db7146d3, 0x6dc51371b6da3d74db6dcba671b6d3, 0x91c7144db].span();
+    assert(replay(1, 1, home, away, 63, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_3_65_moves_depots() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x3557194d78e22d38a34cb6dc2d38db, 0x39691c5df89a14d65b5158625548a3, 0x7de69934565a18e8a15568e2597699, 0x355aa25df70c18e4c338d9641c66d3, 0x8371b59591c38dbdf7a69df55489a, 0x2d36519e696d0cbaa27e7aea3c7b65, 0x44918eb65146859].span();
+    assert(replay(1, 2, home, away, 65, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_5_49_moves_depots() {
+    let home = array![1, 10, 11, 3, 8, 3, 2, 3, 8, 11, 0, 8, 11, 2, 2, 2].span();
+    let away = array![2, 2, 3, 8, 0, 10, 3, 2, 1, 8, 3, 11, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x1591c0f40000, 0x557de0580000, 0x568802a10000, 0x1051339f0000, 0xb12864730000, 0xd74142790000, 0xde120f750000, 0xd1603af20000, 0x3d1f26fb0000, 0x83c9d40e0000, 0xbf4b88f40000, 0x98efdba30000, 0x65e49a5f0000, 0x7c4bf8af0000, 0xf7bf9a40000, 0x9a0bc4610000].span()) == 0x41de288c2362445fbbd3df13b4810c6b5f3297a7edd46ab4b4a661fba2d37fe, 'root');
+    let moves = array![0x210ba655461025199e515859314818, 0x554bee18579651c44914d91c355651, 0x31491c185ba61469df52499e34c8e4, 0x34c5cf14db6592c9647247d751c9ae, 0x24192c79672458e51c3c7314bad].span();
+    assert(replay(1, 2, home, away, 49, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_6_49_moves_depots() {
+    let home = array![3, 8, 11, 11, 10, 1, 11, 3, 2, 0, 3, 2, 2, 2, 8, 8].span();
+    let away = array![2, 3, 8, 0, 3, 1, 10, 11, 2, 3, 8, 2, 8, 2, 11, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xe9c4bb370000, 0xda8fdee00000, 0x9fc597fa0000, 0xe9da140c0000, 0x26a2d82e0000, 0x8f74768b0000, 0xc6def2400000, 0xfd7e86070000, 0xf522a9c80000, 0x622c085e0000, 0xcd20aa040000, 0x57de29bd0000, 0xf6c9b00e0000, 0xf8d99f9c0000, 0x1ecddee30000, 0x3163ec0f0000].span()) == 0x5f635d3935dc2f6710509048a20b077ed33c22329a4244f7a2ffad1962673b8, 'root');
+    let moves = array![0x14d9df556661515b2434c91c314859, 0x355818185b2d51c7e755471b595b6c, 0x595b2455692c1464db251a207146d3, 0x71b8286616d351cb6c459408185610, 0x4cb10cb2408a7de289a183249df].span();
+    assert(replay(1, 2, home, away, 49, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_8_67_moves_depots() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x41189a3d7ba61cf79621099e3df90c, 0x18e85934e58e515acb314bee7e78e2, 0x28b4cb4596d351c69b3146582cca61, 0x5d63862518aa4dbaa22d36197248a3, 0x65a6d3796a294598db59e85992ca9a, 0x8e4796ae399eaab2c38aa4cb6a2a61, 0x18534e79654d99e92cba6].span();
+    assert(replay(1, 2, home, away, 67, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_14_13_moves_depots() {
+    let home = array![8, 3, 11, 2, 10, 2, 2, 3, 11, 1, 8, 0, 8, 3, 2, 11].span();
+    let away = array![1, 2, 10, 11, 0, 8, 8, 3, 8, 3, 11, 2, 11, 3, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x3524f8180000, 0xb69ea9ac0000, 0x3d5906290000, 0x740e5b320000, 0x134b3cdc0000, 0xc402c9fa0000, 0xb8d87c50000, 0x6e6f4d6f0000, 0x823999a60000, 0x1d971fd0000, 0x38a621160000, 0x1cb1f410000, 0x6e09d07e0000, 0x79cbabff0000, 0x124f56340000, 0x84a4ba200000].span()) == 0x14ca1c49dffafed16544d5d4ebeda873d045768c61eba094ad4cc045a9dbe3f, 'root');
+    let moves = array![0x3969df18eba62108db7e78593df98e, 0x6cb1c691c].span();
+    assert(replay(1, 2, home, away, 13, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_9_59_moves_pinned() {
+    let home = array![2, 3, 1, 10, 8, 3, 11, 2, 8, 2, 11, 2, 8, 3, 0, 11].span();
+    let away = array![2, 11, 3, 8, 11, 0, 1, 8, 3, 3, 2, 2, 8, 10, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x56f232110000, 0x1fe473330000, 0xe746972a0000, 0x9ff112540000, 0xc8610e250000, 0x5deda9fd0000, 0xeb288b40000, 0xafec812c0000, 0xffa1a1790000, 0x84742fa10000, 0xfdb7ff170000, 0x70089a110000, 0xaf218fcc0000, 0x57eea9ba0000, 0x75e65ba80000, 0x4c478dc10000].span()) == 0x1c41a4f6776bc15640f43f070557ae11b8e969bf14430560c27e25f4929c4e0, 'root');
+    let moves = array![0x45989a2515cf51c6dc3969d73148db, 0x34c92518e81869b96465a92320969b, 0x6e369b5a68a330db241c68e224861a, 0x2517142098db18e85959eaec396a20, 0x59e4db3968187a6a493556d345950c, 0x3047a66d359e71455691c7a6241].span();
+    assert(replay(1, 2, home, away, 59, moves) == 1, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_1_72_moves_hq() {
+    let home = array![2, 1, 8, 11, 11, 2, 8, 8, 11, 0, 10, 2, 2, 3, 3, 3].span();
+    let away = array![2, 1, 2, 3, 8, 11, 2, 0, 11, 11, 3, 10, 8, 2, 8, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x27af7c660000, 0x889e89b60000, 0x779ae110000, 0x80b5df190000, 0x856a4500000, 0xb5c20c8b0000, 0x7dad278d0000, 0x3b61cb740000, 0xf1f430150000, 0xa0d9a66b0000, 0x1cfcce420000, 0xb6c1c0390000, 0xbb023fa50000, 0xa0555de30000, 0xb6a45d4c0000, 0xd5034cad0000].span()) == 0x76f4a5f9309cc2d1d794be420dbff1e706c203d817c6a29074054c3f2eef2a0, 'root');
+    let moves = array![0x5d69df54d8103556d331469b3d789a, 0x595ba63969a734c89a51341159e862, 0x620be77189df31c6d35137de55469b, 0x2d3b2d0cbbe74dbb6e8289ef2d3449, 0x2d369b4dbb6e0cb89a103aa26e3baf, 0x28b79f2caaac28b7d76e3aea4db6dc, 0xaeab658ebba66e399e4db96d2d3714, 0xaa9b2d].span();
+    assert(replay(1, 2, home, away, 72, moves) == 2, 'winner');
+}
+
+#[test]
+fn enemycommand_seed_2_43_moves_hq() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x3556dc5138db4d48622d38a1210859, 0x597ae30cb89a556a105e77143d7821, 0x88620814084d48db0427d70839df, 0x2d38590405cf4598a34116d3210a61, 0x3c765ab2b].span();
+    assert(replay(1, 2, home, away, 43, moves) == 1, 'winner');
+}
+
+#[test]
+fn extraction_seed_1_41_moves_band() {
+    let home = array![11, 3, 8, 3, 2, 8, 2, 8, 0, 2, 11, 3, 11, 1, 10, 2].span();
+    let away = array![1, 2, 2, 11, 11, 0, 3, 8, 3, 8, 3, 2, 10, 2, 8, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x8d94146a0000, 0x916e23310000, 0x1c8a5ef60000, 0x88aaa5670000, 0xa109bf800000, 0x16c55d240000, 0xbbd9ab910000, 0x71ccbc7a0000, 0x3a0d7410000, 0x52ab74ee0000, 0x9e1310ff0000, 0x72b54bef0000, 0x46b8544b0000, 0xeb86e3de0000, 0xdd40a3970000, 0x52bcf8d10000].span()) == 0xa1b31bfed4e6f1a843a55985421c4b29cd9594bc624e905b66fdb8c9faab9, 'root');
+    let moves = array![0x396651210be751c85931489a2db9df, 0x45991c59e6a24e3a596d379625199e, 0x87de18e9e692c89a7246dc0518db, 0x34c9a7418ae366169b008ba620099e, 0x6d3].span();
+    assert(replay(1, 3, home, away, 41, moves) == 1, 'winner');
+}
+
+#[test]
+fn extraction_seed_3_23_moves_band() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x2d39df0cb9223558593d789a2db8db, 0x38d9640d36515df6991cf6614c3ae3, 0x5d618e7d7].span();
+    assert(replay(1, 3, home, away, 23, moves) == 1, 'winner');
+}
+
+#[test]
+fn extraction_seed_14_29_moves_band() {
+    let home = array![8, 3, 11, 2, 10, 2, 2, 3, 11, 1, 8, 0, 8, 3, 2, 11].span();
+    let away = array![1, 2, 10, 11, 0, 8, 8, 3, 8, 3, 11, 2, 11, 3, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x3524f8180000, 0xb69ea9ac0000, 0x3d5906290000, 0x740e5b320000, 0x134b3cdc0000, 0xc402c9fa0000, 0xb8d87c50000, 0x6e6f4d6f0000, 0x823999a60000, 0x1d971fd0000, 0x38a621160000, 0x1cb1f410000, 0x6e09d07e0000, 0x79cbabff0000, 0x124f56340000, 0x84a4ba200000].span()) == 0x14ca1c49dffafed16544d5d4ebeda873d045768c61eba094ad4cc045a9dbe3f, 'root');
+    let moves = array![0x2d39df14dba62518db3e785935598e, 0x3d77d74e39962098181856dc1cf923, 0x6515548e438d59534e61900865a].span();
+    assert(replay(1, 3, home, away, 29, moves) == 1, 'winner');
+}
+
+#[test]
+fn extraction_seed_3_42_moves_vip() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()) == 0x23281564dfc067cd41fdc224ee6b0a4e41dcc4b852fbda98fbdfa2be86dedec, 'root');
+    let moves = array![0x2895164509642519146496d32598db, 0x28286255691c08a59e3556993d789a, 0x55450c28266108aae338f9df5954d4, 0xd3aea41878e08a6da2dbaab18e71b, 0x3d77d7].span();
+    assert(replay(1, 3, home, away, 42, moves) == 2, 'winner');
+}
+
+#[test]
+fn extraction_seed_4_31_moves_vip() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xcf22f4110000, 0xa38da2aa0000, 0xfe8d05320000, 0x173b8640000, 0x6621157e0000, 0x207881f0000, 0x39acc1510000, 0x339772a20000, 0xe6a7785d0000, 0x59a65fa60000, 0x7db0a8ec0000, 0x52ca6350000, 0x5695ed2e0000, 0x8683f7cb0000, 0xadfe37a00000, 0x5462221b0000].span()) == 0x4c0510a06418889f86a1ca87ba9df6c09ae10fa68b103da584dba46bca6c617, 'root');
+    let moves = array![0x35591c25189a7194082d381031c8cb, 0x459aa218e98e14465155485965a704, 0x4dba29661b651c6a6a59e923396964, 0xa61].span();
+    assert(replay(1, 3, home, away, 31, moves) == 2, 'winner');
+}
+
+#[test]
+fn extraction_seed_8_21_moves_vip() {
+    let home = array![11, 10, 8, 8, 2, 11, 8, 2, 1, 3, 2, 2, 11, 0, 3, 3].span();
+    let away = array![2, 0, 11, 11, 11, 2, 3, 3, 10, 8, 1, 8, 3, 8, 2, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf7f9a3b0000, 0xcab082dc0000, 0x76a5dd4a0000, 0x6c6a04860000, 0xdb59bfb60000, 0xeb0fe6a90000, 0xfe2c4dae0000, 0x84b3f9b90000, 0xee3fa2660000, 0xd53df0100000, 0x44772c2e0000, 0x8c6fc3090000, 0x1a07af930000, 0x342745210000, 0xb0d892510000, 0x7dc45d1b0000].span()) == 0xcb51b7325065a9901832c8a386cf5862eec192855099fdd799f4aeaf1f2de, 'root');
+    let moves = array![0x18e5d62517d739689a54d8db3559df, 0x411aa2210ae34599df3df90c396be7, 0x699].span();
+    assert(replay(1, 3, home, away, 21, moves) == 2, 'winner');
+}
+
+#[test]
+fn extraction_seed_2_35_moves_hq() {
+    let home = array![3, 3, 8, 8, 11, 2, 11, 10, 2, 2, 3, 8, 1, 11, 2, 0].span();
+    let away = array![3, 3, 10, 3, 8, 2, 11, 0, 1, 11, 2, 8, 2, 8, 11, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0xf974e9ab0000, 0xc24398b80000, 0xaabf21d20000, 0xc28ac68b0000, 0x4960d4260000, 0xfb314abf0000, 0x41269bb90000, 0x64d149240000, 0xe56d6ba50000, 0x861aca820000, 0x36fabf930000, 0x7fdf121b0000, 0x507e9ad80000, 0xfa69d90000, 0xc62b3a20000, 0x6ae85e7f0000].span()) == 0x17e46c43b57345d406372fa52571185beb88c39aab4175234df89deaa9777a0, 'root');
+    let moves = array![0x3146dc5138db4d48622d38a1210859, 0x7e7ae310c89a3dfa104d471428b821, 0x426dc3144083558db0837d70c49df, 0x3c76eb5cf2db862].span();
+    assert(replay(1, 3, home, away, 35, moves) == 1, 'winner');
+}
+
+#[test]
+fn extraction_seed_11_27_moves_band() {
+    let home = array![11, 8, 2, 8, 2, 10, 2, 8, 3, 1, 2, 3, 3, 11, 0, 11].span();
+    let away = array![0, 2, 8, 10, 3, 11, 2, 2, 11, 3, 11, 3, 1, 2, 8, 8].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x4fdd1e790000, 0xe14deb30000, 0x97c665b80000, 0xc26b75470000, 0xcf0a7c7f0000, 0x7d6f2af40000, 0x1f8d2f310000, 0x8445524c0000, 0xfe5230b00000, 0xb41097420000, 0xd078590000, 0xd1fe504d0000, 0x229703b0000, 0x684338210000, 0xaed169350000, 0x2d38236a0000].span()) == 0x3f08a2660a6cef7704e030f1f0cce7137ebbe6a91a16d956e05dfc31a536a13, 'root');
+    let moves = array![0x5189a3ce724459ae325191c3968db, 0x3d799e2d38a11cfaa259e8eb459859, 0x6511e78a15e7aea187862].span();
+    assert(replay(1, 3, home, away, 27, moves) == 1, 'winner');
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn control_game_is_not_over_as_coastline() {
+    let home = array![8, 8, 11, 3, 10, 3, 1, 11, 11, 0, 3, 8, 2, 2, 2, 2].span();
+    let away = array![3, 3, 2, 11, 11, 11, 0, 8, 10, 1, 8, 2, 8, 2, 2, 3].span();
+    let moves = array![0x6d381830bb2435591c4db7a62d399e, 0x54d8593556513ceb6c38d61955671b, 0x4db91c38fb2d3d76583557141cf6dc, 0x355b6538dba63ce9642d399e554513, 0x91c00871b6d34d428b619210bec].span();
+    replay(1, 0, home, away, 49, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn control_game_cut_one_move_short() {
+    let home = array![8, 8, 11, 3, 10, 3, 1, 11, 11, 0, 3, 8, 2, 2, 2, 2].span();
+    let away = array![3, 3, 2, 11, 11, 11, 0, 8, 10, 1, 8, 2, 8, 2, 2, 3].span();
+    let moves = array![0x6d381830bb2435591c4db7a62d399e, 0x54d8593556513ceb6c38d61955671b, 0x4db91c38fb2d3d76583557141cf6dc, 0x355b6538dba63ce9642d399e554513, 0x871b6d34d428b619210bec].span();
+    replay(1, 1, home, away, 48, moves);
+}
+
+#[test]
+#[should_panic(expected: ('move after game end',))]
+fn a_move_after_the_winning_point_is_refused() {
+    let home = array![8, 8, 11, 3, 10, 3, 1, 11, 11, 0, 3, 8, 2, 2, 2, 2].span();
+    let away = array![3, 3, 2, 11, 11, 11, 0, 8, 10, 1, 8, 2, 8, 2, 2, 3].span();
+    let moves = array![0x6d381830bb2435591c4db7a62d399e, 0x54d8593556513ceb6c38d61955671b, 0x4db91c38fb2d3d76583557141cf6dc, 0x355b6538dba63ce9642d399e554513, 0x4091c00871b6d34d428b619210bec].span();
+    replay(1, 1, home, away, 50, moves);
+}
+
+#[test]
+fn rain_slide_coastline_ok() {
+    let home = array![2, 3, 3, 3, 2, 8, 8, 2, 2, 11, 11, 10, 0, 8, 11, 1].span();
+    let away = array![10, 11, 0, 8, 8, 11, 3, 11, 2, 3, 2, 2, 1, 3, 8, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x434e25200000, 0x5bb9c5980000, 0x7cfd3dde0000, 0x20261ac40000, 0xf69cfe220000, 0x67e477670000, 0x71fcf2700000, 0xa72aae190000, 0x2fdc1bfd0000, 0x645b770e0000, 0xe6ec02f70000, 0xb099ac780000, 0xccd46b570000, 0xfbc4dd360000, 0xb435f9aa0000, 0x2076dce80000].span()) == 0x1e89e35a67c20416bfae8ab8d85120622050ccfc04bbaf2feb35277f7122ba4, 'root');
+    let moves = array![0x2db59530b5d62cc6da2188db3149d7, 0x6dc70c51591c2885572518593e7ae3, 0xcb82171b9a545059e20a5d6554964, 0x39630d28b79f2d36619cf86035591c, 0x2618db59e96d2c9b650089a73d7966, 0x5df51318e8107a67de661348619714, 0x10c818396a209ae4cb41889a7e7699, 0x2822102ca314862].span();
+    assert(replay(1, 0, home, away, 75, moves) == 1, 'winner');
+}
+
+#[test]
+#[should_panic(expected: ('illegal move',))]
+fn rain_slide_is_illegal_in_a_storm() {
+    let home = array![2, 3, 3, 3, 2, 8, 8, 2, 2, 11, 11, 10, 0, 8, 11, 1].span();
+    let away = array![10, 11, 0, 8, 8, 11, 3, 11, 2, 3, 2, 2, 1, 3, 8, 2].span();
+    let moves = array![0x2db59530b5d62cc6da2188db3149d7, 0x6dc70c51591c2885572518593e7ae3, 0xcb82171b9a545059e20a5d6554964, 0x39630d28b79f2d36619cf86035591c, 0x2618db59e96d2c9b650089a73d7966, 0x5df51318e8107a67de661348619714, 0x10c818396a209ae4cb41889a7e7699, 0x2822102ca314862].span();
+    replay(1, 4, home, away, 75, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn depots_game_is_not_over_as_coastline() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    let moves = array![0x3557194d78e22d38a34cb6dc2d38db, 0x39691c5df89a14d65b5158625548a3, 0x7de69934565a18e8a15568e2597699, 0x355aa25df70c18e4c338d9641c66d3, 0x8371b59591c38dbdf7a69df55489a, 0x2d36519e696d0cbaa27e7aea3c7b65, 0x44918eb65146859].span();
+    replay(1, 0, home, away, 65, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn depots_game_cut_one_move_short() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    let moves = array![0x3557194d78e22d38a34cb6dc2d38db, 0x39691c5df89a14d65b5158625548a3, 0x7de69934565a18e8a15568e2597699, 0x355aa25df70c18e4c338d9641c66d3, 0x8371b59591c38dbdf7a69df55489a, 0x2d36519e696d0cbaa27e7aea3c7b65, 0x18eb65146859].span();
+    replay(1, 2, home, away, 64, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn line_game_is_not_over_as_coastline() {
+    let home = array![11, 3, 8, 3, 2, 8, 2, 8, 0, 2, 11, 3, 11, 1, 10, 2].span();
+    let away = array![1, 2, 2, 11, 11, 0, 3, 8, 3, 8, 3, 2, 10, 2, 8, 11].span();
+    let moves = array![0x396651210be751c85931489a2db9df, 0x45991c59e6a24e3a596d379625199e, 0x87de18e9e692c89a7246dc0518db, 0x34c9a7418ae366169b008ba620099e, 0x6d3].span();
+    replay(1, 0, home, away, 41, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn line_game_cut_one_move_short() {
+    let home = array![11, 3, 8, 3, 2, 8, 2, 8, 0, 2, 11, 3, 11, 1, 10, 2].span();
+    let away = array![1, 2, 2, 11, 11, 0, 3, 8, 3, 8, 3, 2, 10, 2, 8, 11].span();
+    let moves = array![0x396651210be751c85931489a2db9df, 0x45991c59e6a24e3a596d379625199e, 0x87de18e9e692c89a7246dc0518db, 0x34c9a7418ae366169b008ba620099e].span();
+    replay(1, 3, home, away, 40, moves);
+}
+
+#[test]
+#[should_panic(expected: ('game not finished',))]
+fn lost_general_game_is_not_over_as_coastline() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    let moves = array![0x35591c25189a7194082d381031c8cb, 0x459aa218e98e14465155485965a704, 0x4dba29661b651c6a6a59e923396964, 0xa61].span();
+    replay(1, 0, home, away, 31, moves);
+}
+
+#[test]
+#[should_panic(expected: ('move after game end',))]
+fn a_move_after_the_second_depot_is_refused() {
+    let home = array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span();
+    let away = array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span();
+    let moves = array![0x3557194d78e22d38a34cb6dc2d38db, 0x39691c5df89a14d65b5158625548a3, 0x7de69934565a18e8a15568e2597699, 0x355aa25df70c18e4c338d9641c66d3, 0x8371b59591c38dbdf7a69df55489a, 0x2d36519e696d0cbaa27e7aea3c7b65, 0x1cf44918eb65146859].span();
+    replay(1, 2, home, away, 66, moves);
+}
+
+#[test]
+#[should_panic(expected: ('move after game end',))]
+fn a_move_after_the_line_is_refused() {
+    let home = array![11, 3, 8, 3, 2, 8, 2, 8, 0, 2, 11, 3, 11, 1, 10, 2].span();
+    let away = array![1, 2, 2, 11, 11, 0, 3, 8, 3, 8, 3, 2, 10, 2, 8, 11].span();
+    let moves = array![0x396651210be751c85931489a2db9df, 0x45991c59e6a24e3a596d379625199e, 0x87de18e9e692c89a7246dc0518db, 0x34c9a7418ae366169b008ba620099e, 0x816d3].span();
+    replay(1, 3, home, away, 42, moves);
+}
+
+#[test]
+#[should_panic(expected: ('move after game end',))]
+fn a_move_after_the_general_falls_is_refused() {
+    let home = array![2, 3, 3, 2, 2, 3, 2, 11, 8, 8, 8, 11, 0, 10, 11, 1].span();
+    let away = array![2, 11, 0, 3, 2, 1, 3, 3, 11, 8, 10, 8, 2, 8, 2, 11].span();
+    let moves = array![0x35591c25189a7194082d381031c8cb, 0x459aa218e98e14465155485965a704, 0x4dba29661b651c6a6a59e923396964, 0xcba61].span();
+    replay(1, 3, home, away, 32, moves);
+}
+
+#[test]
+fn depot_moves_coastline_ok() {
+    let home = array![2, 3, 3, 3, 2, 8, 8, 2, 2, 11, 11, 10, 0, 8, 11, 1].span();
+    let away = array![10, 11, 0, 8, 8, 11, 3, 11, 2, 3, 2, 2, 1, 3, 8, 2].span();
+    assert(legal_army(home, 1) && legal_army(away, 2), 'armies');
+    assert(army_root(home, array![0x434e25200000, 0x5bb9c5980000, 0x7cfd3dde0000, 0x20261ac40000, 0xf69cfe220000, 0x67e477670000, 0x71fcf2700000, 0xa72aae190000, 0x2fdc1bfd0000, 0x645b770e0000, 0xe6ec02f70000, 0xb099ac780000, 0xccd46b570000, 0xfbc4dd360000, 0xb435f9aa0000, 0x2076dce80000].span()) == 0x1e89e35a67c20416bfae8ab8d85120622050ccfc04bbaf2feb35277f7122ba4, 'root');
+    let moves = array![0x2db59530b5d62cc6da2188db3149d7, 0x6dc70c51591c2885572518593e7ae3, 0x35530471b9a545059e20a5d6554964, 0x3968219ef6dc00869b61979628cbe7, 0x41171418e964bee9237a66da59e8db, 0xcb651209a109ae4cb31c91c459513, 0x58e8eb31485939600110c40024a71b, 0x59e9644dbb652d38a351c8623968a1, 0x92c44972491c].span();
+    assert(replay(1, 0, home, away, 84, moves) == 2, 'winner');
+}
+
+#[test]
+#[should_panic(expected: ('piece cannot move',))]
+fn a_depot_cannot_move() {
+    let home = array![2, 3, 3, 3, 2, 8, 8, 2, 2, 11, 11, 10, 0, 8, 11, 1].span();
+    let away = array![10, 11, 0, 8, 8, 11, 3, 11, 2, 3, 2, 2, 1, 3, 8, 2].span();
+    let moves = array![0x2db59530b5d62cc6da2188db3149d7, 0x6dc70c51591c2885572518593e7ae3, 0x35530471b9a545059e20a5d6554964, 0x3968219ef6dc00869b61979628cbe7, 0x41171418e964bee9237a66da59e8db, 0xcb651209a109ae4cb31c91c459513, 0x58e8eb31485939600110c40024a71b, 0x59e9644dbb652d38a351c8623968a1, 0x92c44972491c].span();
+    replay(1, 2, home, away, 84, moves);
 }
 
 pub fn home_ranks() -> Span<u8> {
@@ -347,13 +1043,7 @@ pub fn home_ranks() -> Span<u8> {
 }
 
 pub fn home_salts() -> Span<felt252> {
-    array![
-        0x8382d3cd0000, 0x687f886f0000, 0x77a40a880000, 0xf28d68430000, 0xfa6c831d0000,
-        0xfe75cd0b0000, 0x45811c5d0000, 0xb1dcc4df0000, 0xe4c7fca40000, 0xf97d5e960000,
-        0x30c6bb9a0000, 0x74938f560000, 0xe8571b3f0000, 0xddf3069f0000, 0x533ce6c50000,
-        0xa7a12d30000,
-    ]
-        .span()
+    array![0x8382d3cd0000, 0x687f886f0000, 0x77a40a880000, 0xf28d68430000, 0xfa6c831d0000, 0xfe75cd0b0000, 0x45811c5d0000, 0xb1dcc4df0000, 0xe4c7fca40000, 0xf97d5e960000, 0x30c6bb9a0000, 0x74938f560000, 0xe8571b3f0000, 0xddf3069f0000, 0x533ce6c50000, 0xa7a12d30000].span()
 }
 
 pub fn away_ranks() -> Span<u8> {
@@ -361,23 +1051,104 @@ pub fn away_ranks() -> Span<u8> {
 }
 
 pub fn away_salts() -> Span<felt252> {
-    array![
-        0x1ea24b100000, 0xb89400230000, 0x7726329a0000, 0xc3b061a60000, 0xd19a1f310000,
-        0x4d573e0e0000, 0xf918a8710000, 0x9c5dfae20000, 0xaf0e86810000, 0x6a4e6a980000,
-        0x774895a40000, 0xd8c82e3c0000, 0x213c39940000, 0xc2b54130000, 0xcf4a236c0000,
-        0xba4185990000,
-    ]
-        .span()
+    array![0x1ea24b100000, 0xb89400230000, 0x7726329a0000, 0xc3b061a60000, 0xd19a1f310000, 0x4d573e0e0000, 0xf918a8710000, 0x9c5dfae20000, 0xaf0e86810000, 0x6a4e6a980000, 0x774895a40000, 0xd8c82e3c0000, 0x213c39940000, 0xc2b54130000, 0xcf4a236c0000, 0xba4185990000].span()
 }
 
 pub const SAMPLE_MOVES: u32 = 48;
 pub const SAMPLE_WINNER: u8 = 2;
 
 pub fn sample_moves() -> Span<u128> {
-    array![
-        0x59165b4568a14d18590cb79d2d399e, 0x355859459a6165186245965a1036d9,
-        0x59e6dc55d8db3967550836510c468a, 0x14d5157a691c20989a049449765714,
-        0xbaf8219aeaa2200b2400854d,
-    ]
-        .span()
+    array![0x59165b4568a14d18590cb79d2d399e, 0x355859459a6165186245965a1036d9, 0x59e6dc55d8db3967550836510c468a, 0x14d5157a691c20989a049449765714, 0xbaf8219aeaa2200b2400854d].span()
+}
+
+pub fn yard_home_ranks() -> Span<u8> {
+    array![8, 8, 11, 3, 10, 3, 1, 11, 11, 0, 3, 8, 2, 2, 2, 2].span()
+}
+
+pub fn yard_home_salts() -> Span<felt252> {
+    array![0xc0a4e9480000, 0xdc88869d0000, 0xedafd4a40000, 0xae222a360000, 0x929b313d0000, 0xaca6e6d10000, 0x65627e490000, 0xabfb61930000, 0x7f20a43c0000, 0x4da4b4c90000, 0xab5390e20000, 0xec0901550000, 0xcbba2bd90000, 0xcfe9ecaf0000, 0x927c176c0000, 0xf66a3660000].span()
+}
+
+pub fn yard_away_ranks() -> Span<u8> {
+    array![3, 3, 2, 11, 11, 11, 0, 8, 10, 1, 8, 2, 8, 2, 2, 3].span()
+}
+
+pub fn yard_away_salts() -> Span<felt252> {
+    array![0x9cc2a63c0000, 0x77daba7d0000, 0xb8512dc20000, 0x6598ffdd0000, 0x9194497a0000, 0xeeab50c90000, 0x8252edb80000, 0xb57ace3c0000, 0x7a1226820000, 0x1fa6c0ca0000, 0x9c52c9350000, 0x9c5891f80000, 0xe78673ff0000, 0xb61bb7ca0000, 0x96ac7b450000, 0x8537dfab0000].span()
+}
+
+pub const YARD_MOVES: u32 = 49;
+pub const YARD_WINNER: u8 = 1;
+
+pub fn yard_moves() -> Span<u128> {
+    array![0x6d381830bb2435591c4db7a62d399e, 0x54d8593556513ceb6c38d61955671b, 0x4db91c38fb2d3d76583557141cf6dc, 0x355b6538dba63ce9642d399e554513, 0x91c00871b6d34d428b619210bec].span()
+}
+
+pub fn storm_home_ranks() -> Span<u8> {
+    array![8, 3, 11, 2, 10, 2, 2, 3, 11, 1, 8, 0, 8, 3, 2, 11].span()
+}
+
+pub fn storm_home_salts() -> Span<felt252> {
+    array![0x3524f8180000, 0xb69ea9ac0000, 0x3d5906290000, 0x740e5b320000, 0x134b3cdc0000, 0xc402c9fa0000, 0xb8d87c50000, 0x6e6f4d6f0000, 0x823999a60000, 0x1d971fd0000, 0x38a621160000, 0x1cb1f410000, 0x6e09d07e0000, 0x79cbabff0000, 0x124f56340000, 0x84a4ba200000].span()
+}
+
+pub fn storm_away_ranks() -> Span<u8> {
+    array![1, 2, 10, 11, 0, 8, 8, 3, 8, 3, 11, 2, 11, 3, 2, 2].span()
+}
+
+pub fn storm_away_salts() -> Span<felt252> {
+    array![0xb76cc29a0000, 0x3e0a8e650000, 0x750cfb280000, 0xa8ab7c6d0000, 0x5ab48a000000, 0xfaac68c00000, 0x8adccc030000, 0x7a5d31d10000, 0x1c8bacb70000, 0xf4787b570000, 0xbbeee28b0000, 0x8d968a4a0000, 0x114cc4640000, 0x8600db700000, 0x32ca782d0000, 0x7c9eec60000].span()
+}
+
+pub const STORM_MOVES: u32 = 77;
+pub const STORM_WINNER: u8 = 1;
+
+pub fn storm_moves() -> Span<u128> {
+    array![0x25172440862021091c5df8d33d7818, 0x3964d778e6d31cf4db44951339e4d4, 0x2097961cf6612488592109e63c799e, 0x6615d645965a18e8182db859411923, 0x386b656e358e86999e3556197ef964, 0x21096d049651251ba60086d33d769b, 0x41844914d6dc71b79651c9a55548db, 0x304a682cc65a4cb619714].span()
+}
+
+pub fn cmd_home_ranks() -> Span<u8> {
+    array![11, 3, 10, 2, 2, 3, 11, 8, 2, 0, 3, 8, 11, 1, 8, 2].span()
+}
+
+pub fn cmd_home_salts() -> Span<felt252> {
+    array![0xc752bc9c0000, 0x6e8751080000, 0x5c26155e0000, 0xae86ad8a0000, 0x85e63c120000, 0x5266826a0000, 0x41dd435d0000, 0x7c62d4920000, 0x90db5fc0000, 0xf6565e770000, 0x5f59a7ef0000, 0x30fa4abb0000, 0xfcc4dafa0000, 0x6ed322fa0000, 0xd1449ba00000, 0xdfa7bdb20000].span()
+}
+
+pub fn cmd_away_ranks() -> Span<u8> {
+    array![3, 0, 1, 2, 11, 8, 8, 3, 11, 2, 2, 2, 11, 8, 10, 3].span()
+}
+
+pub fn cmd_away_salts() -> Span<felt252> {
+    array![0xeec569980000, 0x68c102b70000, 0xbffef31e0000, 0x530cdd1c0000, 0xb7d427d80000, 0xae2b83a30000, 0x76e5c37e0000, 0xbd2b65090000, 0xb6fa8bed0000, 0x2793dbaa0000, 0x27bb5c160000, 0xc259c8930000, 0x4357fd880000, 0x4f7a907b0000, 0x767f5b200000, 0x6720faed0000].span()
+}
+
+pub const CMD_MOVES: u32 = 65;
+pub const CMD_WINNER: u8 = 1;
+
+pub fn cmd_moves() -> Span<u128> {
+    array![0x3557194d78e22d38a34cb6dc2d38db, 0x39691c5df89a14d65b5158625548a3, 0x7de69934565a18e8a15568e2597699, 0x355aa25df70c18e4c338d9641c66d3, 0x8371b59591c38dbdf7a69df55489a, 0x2d36519e696d0cbaa27e7aea3c7b65, 0x44918eb65146859].span()
+}
+
+pub fn ext_home_ranks() -> Span<u8> {
+    array![11, 3, 8, 3, 2, 8, 2, 8, 0, 2, 11, 3, 11, 1, 10, 2].span()
+}
+
+pub fn ext_home_salts() -> Span<felt252> {
+    array![0x8d94146a0000, 0x916e23310000, 0x1c8a5ef60000, 0x88aaa5670000, 0xa109bf800000, 0x16c55d240000, 0xbbd9ab910000, 0x71ccbc7a0000, 0x3a0d7410000, 0x52ab74ee0000, 0x9e1310ff0000, 0x72b54bef0000, 0x46b8544b0000, 0xeb86e3de0000, 0xdd40a3970000, 0x52bcf8d10000].span()
+}
+
+pub fn ext_away_ranks() -> Span<u8> {
+    array![1, 2, 2, 11, 11, 0, 3, 8, 3, 8, 3, 2, 10, 2, 8, 11].span()
+}
+
+pub fn ext_away_salts() -> Span<felt252> {
+    array![0x1fe394080000, 0x12916d170000, 0xd29738470000, 0x7bf4aa8b0000, 0x4a5a50350000, 0x34e57ed10000, 0xa372c0e50000, 0xb2fbf72e0000, 0x4f2f2a360000, 0x8206385a0000, 0x257659cf0000, 0x71a997f90000, 0x9036c5560000, 0x6ba17eee0000, 0x7c4ccc0f0000, 0x8c03e2cb0000].span()
+}
+
+pub const EXT_MOVES: u32 = 41;
+pub const EXT_WINNER: u8 = 1;
+
+pub fn ext_moves() -> Span<u128> {
+    array![0x396651210be751c85931489a2db9df, 0x45991c59e6a24e3a596d379625199e, 0x87de18e9e692c89a7246dc0518db, 0x34c9a7418ae366169b008ba620099e, 0x6d3].span()
 }

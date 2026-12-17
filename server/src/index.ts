@@ -16,7 +16,7 @@ const game = process.env.GAME_ADDRESS ?? (fs.existsSync(deployment) ? JSON.parse
 const botKey = need("BOT_PRIVATE_KEY");
 const gasAddress = process.env.SWEEPER_ADDRESS ?? process.env.DEPLOYER_ADDRESS;
 const gasKey = process.env.SWEEPER_PRIVATE_KEY ?? process.env.DEPLOYER_PRIVATE_KEY;
-const chain = rpcChain(need("RPC_URL"), game, gasAddress && gasKey ? { address: gasAddress, privateKey: gasKey } : undefined);
+const chain = rpcChain(need("RPC_URL"), game, gasAddress && gasKey ? { address: gasAddress, privateKey: gasKey } : undefined, Number(process.env.START_BLOCK ?? 0));
 const chainId = await new RpcProvider({ nodeUrl: need("RPC_URL") }).getChainId();
 
 // If the owner rotated the bot key onchain, this server must run with the new one.
@@ -41,6 +41,8 @@ const handler = createHandler({
     settleMargin: Number(process.env.SETTLE_MARGIN ?? 120),
   },
   auth,
+  guestLimits: { perHour: Number(process.env.GUEST_PER_HOUR ?? 5), perDay: Number(process.env.GUEST_PER_DAY ?? 500) },
+  trustProxy: process.env.TRUST_PROXY === "1",
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173").split(",").map((s) => s.trim()),
 });
 const port = Number(process.env.PORT ?? 8790);

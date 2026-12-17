@@ -1,7 +1,11 @@
 // SQLite persistence (node:sqlite, built in to Node 22). One row per match; the whole state is saved after every call,
 // so a restart loses nothing. The file holds the hidden bot armies: keep it private.
 import { DatabaseSync } from "node:sqlite";
+import type { RatingEvent } from "./chain.js";
 import type { MatchState } from "./types.js";
+
+export interface BoardRow { address: string; name: string | null; rating: number; wins: number; losses: number }
+export interface HistoryRow { matchId: number; rating: number; delta: number; bot: number }
 
 export class Store {
   private db: DatabaseSync;
@@ -13,6 +17,41 @@ export class Store {
       deadline integer, chain_done integer not null default 0, state text not null)`);
     // which login owns which Starknet address (one each way)
     this.db.exec("create table if not exists owners (user_id text primary key, address text not null unique)");
+    this.boardTables();
+  }
+  private boardTables() {
+    this.db.exec("create table if not exists players (address text primary key, rating integer not null, wins integer not null, losses integer not null, updated integer not null)");
+    this.db.exec(`create table if not exists rating_events (match_id integer not null, block integer not null, address text not null,
+      rating integer not null, delta integer not null, losses integer not null, primary key (match_id, losses))`);
+    this.db.exec("create table if not exists names (address text primary key, name text not null)");
+  }
+  /** Re-reading an event is harmless: it is recognised by its match and loss count and skipped. */
+  applyRating(e: RatingEvent) {
+    const prev = this.db.prepare("select rating from players where address = ?").get(e.player) as { rating: number } | undefined;
+    const added = this.db.prepare("insert or ignore into rating_events (match_id, block, address, rating, delta, losses) values (?, ?, ?, ?, ?, ?)")
+      .run(e.matchId, e.block, e.player, e.rating, e.rating - (prev?.rating ?? 1000), e.losses);
+    if (!added.changes) return;
+    this.db.prepare(`insert into players (address, rating, wins, losses, updated) values (?, ?, ?, ?, ?)
+      on conflict(address) do update set rating = excluded.rating, wins = excluded.wins, losses = excluded.losses, updated = excluded.updated`)
+      .run(e.player, e.rating, e.wins, e.losses, e.block);
+  }
+  boardCursor(): number {
+    return (this.db.prepare("select coalesce(max(block), 0) as b from rating_events").get() as { b: number }).b;
+  }
+  setName(address: string, name: string) {
+    this.db.prepare("insert into names (address, name) values (?, ?) on conflict(address) do update set name = excluded.name").run(address, name);
+  }
+  top(limit: number): BoardRow[] {
+    return this.db.prepare(`select p.address, n.name, p.rating, p.wins, p.losses from players p left join names n using (address)
+      where p.wins + p.losses > 0 order by p.rating desc, p.updated asc limit ?`).all(limit) as unknown as BoardRow[];
+  }
+  countAbove(rating: number): number {
+    return (this.db.prepare("select count(*) as n from players where wins + losses > 0 and rating > ?").get(rating) as { n: number }).n;
+  }
+  history(address: string, limit: number): HistoryRow[] {
+    const rows = this.db.prepare(`select r.match_id as matchId, r.rating, r.delta, m.state from rating_events r
+      left join matches m on m.match_id = r.match_id where r.address = ? order by r.block desc, r.match_id desc limit ?`).all(address, limit) as any[];
+    return rows.map(({ state, ...r }) => ({ ...r, bot: state ? (JSON.parse(state).botId ?? 0) : 0 }));
   }
   get(token: string): MatchState | null {
     const row = this.db.prepare("select state from matches where token = ?").get(token) as { state: string } | undefined;

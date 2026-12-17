@@ -8,9 +8,18 @@ use starknet::{ContractAddress, SyscallResultTrait};
 use crate::game::{
     ACTIVE, Army, CipherGame, FORFEITED, ICipherGameDispatcher, ICipherGameDispatcherTrait, VOIDED,
 };
-use crate::rules::{GENERAL, MARSHAL, SCOUT, SPY, army_root, legal_army, shape_ok, spy_strike};
+use crate::rating::{BOT_CAP, after_match, match_bot};
+use crate::rules::{
+    COASTLINE, ENEMYCOMMAND, EXTRACTION, GENERAL, LAYOUTS, MARSHAL, NIGHTSTORM, RAILYARD, SCOUT,
+    SPY, army_root, depot_mask, hazard, in_band, legal_army, raining, shape_ok, spy_strike, vip_id,
+};
 use crate::vectors::{
-    SAMPLE_MOVES, SAMPLE_WINNER, away_ranks, away_salts, home_ranks, home_salts, sample_moves,
+    CMD_MOVES, CMD_WINNER, EXT_MOVES, EXT_WINNER, SAMPLE_MOVES, SAMPLE_WINNER, STORM_MOVES,
+    STORM_WINNER, YARD_MOVES, YARD_WINNER, away_ranks, away_salts, cmd_away_ranks, cmd_away_salts,
+    cmd_home_ranks, cmd_home_salts, cmd_moves, ext_away_ranks, ext_away_salts, ext_home_ranks,
+    ext_home_salts, ext_moves, home_ranks, home_salts, sample_moves, storm_away_ranks,
+    storm_away_salts, storm_home_ranks, storm_home_salts, storm_moves, yard_away_ranks,
+    yard_away_salts, yard_home_ranks, yard_home_salts, yard_moves,
 };
 
 const BOT_SECRET: felt252 = 0x1234567;
@@ -69,10 +78,34 @@ fn away() -> Army {
     Army { ranks: away_ranks(), salts: away_salts() }
 }
 
+fn start_with(
+    game: ICipherGameDispatcher, bot_root: felt252, layout: u8, ranked: bool, bot: u8,
+) -> u64 {
+    start_mission(game, army_root(home_ranks(), home_salts()), bot_root, layout, 0, ranked, bot)
+}
+
+fn start_mission(
+    game: ICipherGameDispatcher,
+    player_root: felt252,
+    bot_root: felt252,
+    layout: u8,
+    mission: u8,
+    ranked: bool,
+    bot: u8,
+) -> u64 {
+    let (r, s) = sign(game.army_message(player(), bot_root, layout, mission, ranked, bot));
+    game.start_match(player_root, bot_root, layout, mission, ranked, bot, r, s)
+}
+
+/// Ranked matches against the sample bot army need a fresh root each time: only their forfeit,
+/// which never opens the army, is exercised here.
+fn ranked(game: ICipherGameDispatcher, root: felt252) -> u64 {
+    start_with(game, root, 1, true, match_bot(game.get_rating(player()).rating))
+}
+
 fn start(game: ICipherGameDispatcher) -> u64 {
     let bot_root = army_root(away_ranks(), away_salts());
-    let (r, s) = sign(game.army_message(player(), bot_root));
-    game.start_match(army_root(home_ranks(), home_salts()), bot_root, r, s)
+    start_with(game, bot_root, 0, false, 0)
 }
 
 /// One packed move. Home pieces start on tiles 32..47: tile 32 is piece 0, tile 33 piece 1.
@@ -111,7 +144,7 @@ fn a_revealed_bot_army_cannot_be_replayed() {
 fn player_cannot_pick_the_bot_army() {
     let game = setup();
     let (r, s) = sign(0x1);
-    game.start_match(1, army_root(away_ranks(), away_salts()), r, s);
+    game.start_match(1, army_root(away_ranks(), away_salts()), 0, 0, false, 0, r, s);
 }
 
 #[test]
@@ -202,9 +235,37 @@ fn spy_beats_marshal_and_general_only_when_attacking() {
 
 #[test]
 fn scout_moves_diagonally_only_after_two_kills() {
-    assert(!shape_ok(SCOUT, false, 33, 26), 'too early');
-    assert(shape_ok(SCOUT, true, 33, 26) && shape_ok(SCOUT, true, 33, 19), 'diagonal');
-    assert(!shape_ok(GENERAL, true, 33, 26), 'scouts only');
+    assert(!shape_ok(SCOUT, false, false, 33, 26), 'too early');
+    assert(
+        shape_ok(SCOUT, true, false, 33, 26) && shape_ok(SCOUT, true, false, 33, 19), 'diagonal',
+    );
+    assert(!shape_ok(GENERAL, true, false, 33, 26), 'scouts only');
+}
+
+#[test]
+fn rain_grounds_scouts_to_single_steps() {
+    // straight: one step only, either direction
+    assert(
+        shape_ok(SCOUT, false, true, 33, 34) && shape_ok(SCOUT, false, true, 33, 25), 'one step',
+    );
+    assert(!shape_ok(SCOUT, false, true, 33, 36), 'no slide along a row');
+    assert(!shape_ok(SCOUT, false, true, 33, 17), 'no slide up a column');
+    // a Scout with two kills keeps its diagonal, one step
+    assert(shape_ok(SCOUT, true, true, 33, 26), 'diagonal step');
+    assert(!shape_ok(SCOUT, true, true, 33, 19), 'no diagonal slide');
+    assert(!shape_ok(SCOUT, false, true, 33, 26), 'still needs two kills');
+    // other ranks are untouched
+    assert(shape_ok(GENERAL, false, true, 33, 34), 'general steps');
+}
+
+#[test]
+fn it_rains_two_rounds_in_four_in_night_storm_only() {
+    // a round is two moves: dry for moves 0..3, rain for 4..7, then again
+    assert(!raining(NIGHTSTORM, 0) && !raining(NIGHTSTORM, 3), 'dry start');
+    assert(raining(NIGHTSTORM, 4) && raining(NIGHTSTORM, 7), 'rain');
+    assert(!raining(NIGHTSTORM, 8) && !raining(NIGHTSTORM, 11), 'dry again');
+    assert(raining(NIGHTSTORM, 12), 'rain again');
+    assert(!raining(COASTLINE, 4) && !raining(COASTLINE, 12), 'coastline is always dry');
 }
 
 #[test]
@@ -359,4 +420,371 @@ fn an_open_match_settles_with_the_new_bot_key() {
     let (r, s) = sign_with(0x999, game.game_message(id, SAMPLE_MOVES, sample_moves()));
     game.settle_match(id, SAMPLE_MOVES, sample_moves(), home(), away(), r, s);
     assert(game.get_match(id).status == SAMPLE_WINNER, 'wrong winner');
+}
+
+// ---------- layouts ----------
+#[test]
+fn every_layout_is_fair_and_leaves_lanes() {
+    let mut layout: u8 = 0;
+    while layout < LAYOUTS {
+        let mut blocked: u8 = 0;
+        let mut t: u8 = 0;
+        while t < 48 {
+            if hazard(layout, t) {
+                blocked += 1;
+                assert(hazard(layout, 47 - t), 'not symmetric');
+                assert(t >= 16 && t < 32, 'blocks a starting row');
+            }
+            t += 1;
+        }
+        let mut lanes: u8 = 0;
+        let mut c: u8 = 0;
+        while c < 8 {
+            if !hazard(layout, 16 + c) && !hazard(layout, 24 + c) {
+                lanes += 1;
+            }
+            c += 1;
+        }
+        assert(blocked >= 2 && blocked <= 6 && lanes >= 4, 'unplayable');
+        layout += 1;
+    }
+}
+
+#[test]
+#[should_panic(expected: ('bad layout', 'ENTRYPOINT_FAILED'))]
+fn unknown_layout() {
+    let game = setup();
+    start_with(game, 5, 5, false, 0);
+}
+
+#[test]
+#[should_panic(expected: ('bad signature', 'ENTRYPOINT_FAILED'))]
+fn player_cannot_change_the_signed_terms() {
+    let game = setup();
+    let (r, s) = sign(game.army_message(player(), 5, 4, 0, true, 0));
+    game.start_match(1, 5, 0, 0, true, 0, r, s);
+}
+
+// ---------- rating ----------
+#[test]
+fn elo_matches_the_front_end() {
+    assert(after_match(1000, 900, true) == 1012, 'win');
+    assert(after_match(1000, 900, false) == 980, 'loss');
+    assert(after_match(1000, 1000, true) == 1016, 'even');
+    assert(after_match(0, 900, false) == 0, 'floor');
+}
+
+#[test]
+fn bots_cannot_lift_a_rating_past_the_cap() {
+    assert(after_match(BOT_CAP - 3, 1500, true) == BOT_CAP, 'stops at cap');
+    assert(after_match(BOT_CAP, 1500, true) == BOT_CAP, 'stays at cap');
+    assert(after_match(1700, 1500, true) == 1700, 'never pulled down');
+    assert(after_match(1700, 1500, false) < 1700, 'losses still count');
+}
+
+#[test]
+fn an_unranked_match_moves_no_rating() {
+    let game = setup();
+    let id = start(game);
+    settle(game, id, SAMPLE_MOVES, sample_moves());
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.wins + r.losses == 0, 'rated');
+}
+
+#[test]
+fn a_ranked_forfeit_costs_rating_and_voiding_it_gives_it_back() {
+    let game = setup();
+    let id = ranked(game, 5);
+    game.abandon_match(id);
+    let r = game.get_rating(player());
+    assert(r.rating == after_match(1000, 900, false) && r.losses == 1, 'no cost');
+    set_contract_address(owner());
+    game.void_match(id);
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.losses == 0, 'not restored');
+}
+
+#[test]
+fn a_ranked_timeout_is_rated() {
+    let game = setup();
+    let id = ranked(game, 5);
+    set_block_timestamp(START + MATCH_SECONDS + 1);
+    game.claim_timeout(id);
+    assert(game.get_rating(player()).losses == 1, 'not rated');
+}
+
+#[test]
+fn a_settled_ranked_match_is_rated() {
+    let game = setup();
+    // the sample game was generated on layout 0
+    let id = start_with(game, army_root(away_ranks(), away_salts()), 0, true, 0);
+    settle(game, id, SAMPLE_MOVES, sample_moves());
+    let r = game.get_rating(player());
+    assert(r.rating == after_match(1000, 900, SAMPLE_WINNER == 1), 'rating');
+    assert(r.wins + r.losses == 1, 'record');
+}
+
+#[test]
+#[should_panic(expected: ('wrong bot for rating', 'ENTRYPOINT_FAILED'))]
+fn a_ranked_player_cannot_choose_the_bot() {
+    let game = setup();
+    start_with(game, 5, 1, true, 3);
+}
+
+// ---------- guests ----------
+#[test]
+#[should_panic(expected: ('already linked', 'ENTRYPOINT_FAILED'))]
+fn a_guest_links_once() {
+    let game = setup();
+    game.link_account(owner());
+    assert(game.get_linked(player()) == owner(), 'not linked');
+    game.link_account(owner());
+}
+
+// ---------- missions ----------
+fn storm_home() -> Army {
+    Army { ranks: storm_home_ranks(), salts: storm_home_salts() }
+}
+
+fn storm_away() -> Army {
+    Army { ranks: storm_away_ranks(), salts: storm_away_salts() }
+}
+
+fn start_storm(game: ICipherGameDispatcher, mission: u8) -> u64 {
+    start_mission(
+        game,
+        army_root(storm_home_ranks(), storm_home_salts()),
+        army_root(storm_away_ranks(), storm_away_salts()),
+        1,
+        mission,
+        false,
+        0,
+    )
+}
+
+fn settle_storm(game: ICipherGameDispatcher, id: u64) {
+    let (r, s) = sign(game.game_message(id, STORM_MOVES, storm_moves()));
+    game.settle_match(id, STORM_MOVES, storm_moves(), storm_home(), storm_away(), r, s);
+}
+
+#[test]
+fn a_night_storm_match_starts_and_settles() {
+    let game = setup();
+    let id = start_storm(game, NIGHTSTORM);
+    assert(game.get_match(id).mission == NIGHTSTORM, 'mission not stored');
+    settle_storm(game, id);
+    assert(game.get_match(id).status == STORM_WINNER, 'wrong winner');
+}
+
+#[test]
+fn a_night_storm_match_does_not_change_the_rating() {
+    let game = setup();
+    let id = start_storm(game, NIGHTSTORM);
+    settle_storm(game, id);
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.wins == 0 && r.losses == 0, 'unranked');
+}
+
+#[test]
+fn a_coastline_match_stores_mission_zero() {
+    let game = setup();
+    let id = start(game);
+    assert(game.get_match(id).mission == COASTLINE, 'coastline');
+}
+
+#[test]
+#[should_panic(expected: ('bad mission', 'ENTRYPOINT_FAILED'))]
+fn a_mission_the_chain_does_not_know() {
+    let game = setup();
+    start_storm(game, 5); // missions are 0 to 4
+}
+
+fn yard_home() -> Army {
+    Army { ranks: yard_home_ranks(), salts: yard_home_salts() }
+}
+
+fn yard_away() -> Army {
+    Army { ranks: yard_away_ranks(), salts: yard_away_salts() }
+}
+
+fn start_yard(game: ICipherGameDispatcher, mission: u8) -> u64 {
+    start_mission(
+        game,
+        army_root(yard_home_ranks(), yard_home_salts()),
+        army_root(yard_away_ranks(), yard_away_salts()),
+        1,
+        mission,
+        false,
+        0,
+    )
+}
+
+fn settle_yard(game: ICipherGameDispatcher, id: u64) {
+    let (r, s) = sign(game.game_message(id, YARD_MOVES, yard_moves()));
+    game.settle_match(id, YARD_MOVES, yard_moves(), yard_home(), yard_away(), r, s);
+}
+
+#[test]
+fn a_rail_yard_match_won_on_control_settles() {
+    let game = setup();
+    let id = start_yard(game, RAILYARD);
+    assert(game.get_match(id).mission == RAILYARD, 'mission not stored');
+    settle_yard(game, id);
+    assert(game.get_match(id).status == YARD_WINNER, 'wrong winner');
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.wins == 0 && r.losses == 0, 'unranked');
+}
+
+#[test]
+#[should_panic(expected: ('game not finished', 'ENTRYPOINT_FAILED'))]
+fn a_rail_yard_game_is_not_over_under_coastline_rules() {
+    let game = setup();
+    let id = start_yard(game, COASTLINE);
+    settle_yard(game, id);
+}
+
+#[test]
+#[should_panic(expected: ('ranked is Coastline', 'ENTRYPOINT_FAILED'))]
+fn ranked_is_not_rail_yard() {
+    let game = setup();
+    start_mission(game, 1, 5, 1, RAILYARD, true, 0);
+}
+
+#[test]
+#[should_panic(expected: ('ranked is Coastline', 'ENTRYPOINT_FAILED'))]
+fn ranked_is_only_coastline() {
+    let game = setup();
+    start_mission(game, 1, 5, 1, NIGHTSTORM, true, 0);
+}
+
+#[test]
+#[should_panic(expected: ('bad signature', 'ENTRYPOINT_FAILED'))]
+fn the_player_cannot_change_the_signed_mission() {
+    let game = setup();
+    let (r, s) = sign(game.army_message(player(), 5, 1, COASTLINE, false, 0));
+    game.start_match(1, 5, 1, NIGHTSTORM, false, 0, r, s);
+}
+
+// ---------- Enemy command and Extraction ----------
+fn cmd_home() -> Army {
+    Army { ranks: cmd_home_ranks(), salts: cmd_home_salts() }
+}
+
+fn cmd_away() -> Army {
+    Army { ranks: cmd_away_ranks(), salts: cmd_away_salts() }
+}
+
+fn ext_home() -> Army {
+    Army { ranks: ext_home_ranks(), salts: ext_home_salts() }
+}
+
+fn ext_away() -> Army {
+    Army { ranks: ext_away_ranks(), salts: ext_away_salts() }
+}
+
+fn start_cmd(game: ICipherGameDispatcher, mission: u8) -> u64 {
+    start_mission(
+        game,
+        army_root(cmd_home_ranks(), cmd_home_salts()),
+        army_root(cmd_away_ranks(), cmd_away_salts()),
+        1,
+        mission,
+        false,
+        0,
+    )
+}
+
+fn start_ext(game: ICipherGameDispatcher, mission: u8) -> u64 {
+    start_mission(
+        game,
+        army_root(ext_home_ranks(), ext_home_salts()),
+        army_root(ext_away_ranks(), ext_away_salts()),
+        1,
+        mission,
+        false,
+        0,
+    )
+}
+
+fn settle_cmd(game: ICipherGameDispatcher, id: u64) {
+    let (r, s) = sign(game.game_message(id, CMD_MOVES, cmd_moves()));
+    game.settle_match(id, CMD_MOVES, cmd_moves(), cmd_home(), cmd_away(), r, s);
+}
+
+fn settle_ext(game: ICipherGameDispatcher, id: u64) {
+    let (r, s) = sign(game.game_message(id, EXT_MOVES, ext_moves()));
+    game.settle_match(id, EXT_MOVES, ext_moves(), ext_home(), ext_away(), r, s);
+}
+
+#[test]
+fn an_enemy_command_match_won_on_depots_settles() {
+    let game = setup();
+    let id = start_cmd(game, ENEMYCOMMAND);
+    assert(game.get_match(id).mission == ENEMYCOMMAND, 'mission not stored');
+    settle_cmd(game, id);
+    assert(game.get_match(id).status == CMD_WINNER, 'wrong winner');
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.wins == 0 && r.losses == 0, 'unranked');
+}
+
+#[test]
+#[should_panic(expected: ('game not finished', 'ENTRYPOINT_FAILED'))]
+fn an_enemy_command_game_is_not_over_under_coastline_rules() {
+    let game = setup();
+    let id = start_cmd(game, COASTLINE);
+    settle_cmd(game, id);
+}
+
+#[test]
+fn an_extraction_match_won_on_the_line_settles() {
+    let game = setup();
+    let id = start_ext(game, EXTRACTION);
+    assert(game.get_match(id).mission == EXTRACTION, 'mission not stored');
+    settle_ext(game, id);
+    assert(game.get_match(id).status == EXT_WINNER, 'wrong winner');
+    let r = game.get_rating(player());
+    assert(r.rating == 1000 && r.wins == 0 && r.losses == 0, 'unranked');
+}
+
+#[test]
+#[should_panic(expected: ('game not finished', 'ENTRYPOINT_FAILED'))]
+fn an_extraction_game_is_not_over_under_coastline_rules() {
+    let game = setup();
+    let id = start_ext(game, COASTLINE);
+    settle_ext(game, id);
+}
+
+#[test]
+#[should_panic(expected: ('ranked is Coastline', 'ENTRYPOINT_FAILED'))]
+fn ranked_is_not_enemy_command() {
+    let game = setup();
+    start_mission(game, 1, 5, 1, ENEMYCOMMAND, true, 0);
+}
+
+#[test]
+#[should_panic(expected: ('ranked is Coastline', 'ENTRYPOINT_FAILED'))]
+fn ranked_is_not_extraction() {
+    let game = setup();
+    start_mission(game, 1, 5, 1, EXTRACTION, true, 0);
+}
+
+#[test]
+fn the_depots_are_the_first_three_away_scouts() {
+    // ranks: Scouts at indices 2, 3, 5 and 9: the first three, away piece i is bit 16 + i
+    let away = array![0, 1, 2, 2, 3, 2, 3, 3, 8, 2, 8, 8, 10, 11, 11, 11].span();
+    assert(depot_mask(away) == 0x10000 * (4 + 8 + 32), 'three depots');
+}
+
+#[test]
+fn the_vip_is_the_first_general() {
+    let home = array![0, 1, 2, 2, 3, 8, 3, 3, 2, 2, 8, 8, 10, 11, 11, 11].span();
+    assert(vip_id(home) == 6, 'index 5 is id 6');
+    let none = array![0, 1, 2, 2, 3, 3, 3, 10, 2, 2, 11, 11, 11, 1, 1, 1].span();
+    assert(vip_id(none) == 0, 'no general');
+}
+
+#[test]
+fn the_line_is_the_middle_row_without_the_lake() {
+    assert(in_band(17) && in_band(19) && in_band(20) && in_band(21) && in_band(22), 'line');
+    assert(!in_band(18) && !in_band(16) && !in_band(23) && !in_band(25), 'not the line');
 }

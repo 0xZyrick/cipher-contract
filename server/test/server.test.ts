@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { ec } from "starknet";
-import { BOMB, MARSHAL, SCOUT, pack, poseidon, type Army } from "../../reference/engine.js";
+import { BOMB, ENEMYCOMMAND, EXTRACTION, MARSHAL, NIGHTSTORM, RAILYARD, SCOUT, legalMoves, pack, poseidon, raining, type Army, type Board } from "../../reference/engine.js";
 import { MAX_MOVES, bindChain, createMatch, playerMove, playerPinned, replay } from "../src/match.js";
 import type { Ctx } from "../src/types.js";
+import { createHandler } from "../src/http.js";
+import { Store } from "../src/store.js";
 import { BOT_KEY, CHAIN_ID, GAME, FakeChain, mulberry, startServer } from "./harness.js";
 import { Player, hx, randomHomeArmy } from "./player.js";
 
@@ -219,4 +223,280 @@ test("pinned: only true when the player really has no move; the 1000-move limit 
   const res = playerMove(m2, ctx, t, t - 8);
   assert.ok(res.stalled || res.over || res.pending);
   assert.ok(m2.phase === "stalled" || m2.phase === "over" || m2.pending);
+});
+
+test("every layout and bot plays through, and ranked terms come from the chain rating", async () => {
+  const s = await startServer(":memory:", 71);
+  let id = 0;
+  for (let layout = 0; layout < 5; layout++) {
+    const p = new Player(s.base, PLAYER, mulberry(900 + layout));
+    p.terms = { layout, bot: layout % 4 };
+    await start(p, s.chain, ++id);
+    const winner = await p.play();
+    if (!winner) continue;
+    const fin = await p.finish();
+    assert.equal(fin.status, 200, JSON.stringify(fin.json));
+    assert.equal(replay(p.army, fin.json.botArmy, s.store.get(p.token)!.moves, layout), winner);
+  }
+  s.chain.ratings.set(PLAYER, 1300);
+  const p = new Player(s.base, PLAYER, mulberry(1));
+  p.terms = { ranked: true, layout: 4, bot: 0 }; // asked for, and ignored
+  const c = await p.create();
+  assert.deepEqual([c.layout, c.ranked, c.bot], [1, true, 2]);
+  await s.close();
+});
+
+test("guests: unranked only, without a login, and rate limited", async () => {
+  const chain = new FakeChain();
+  const store = new Store(":memory:");
+  const ctx: Ctx = { chainId: CHAIN_ID, game: GAME, botKey: BOT_KEY, rng: mulberry(2), now: () => chain.clock, settleMargin: 120 };
+  const auth = { verify: async () => "did:privy:x" };
+  const server = http.createServer(createHandler({ store, chain, ctx, corsOrigins: [], auth, guestLimits: { perHour: 2, perDay: 3 } }));
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const p = new Player(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, PLAYER, mulberry(4));
+  const ask = (extra: object) => p.call("POST", "/v1/matches", { address: PLAYER, playerRoot: p.playerRoot(), playerLeaves: p.playerLeaves(), ...extra });
+  assert.equal((await ask({})).status, 401);
+  assert.equal((await ask({ guest: true, ranked: true })).status, 401);
+  assert.equal((await ask({ guest: true })).status, 201);
+  assert.equal((await ask({ guest: true })).status, 201);
+  assert.equal((await ask({ guest: true })).status, 429, "per hour");
+  chain.clock += 3600;
+  assert.equal((await ask({ guest: true })).status, 201);
+  assert.equal((await ask({ guest: true })).status, 429, "per day");
+  await new Promise((r) => server.close(r));
+  store.close();
+});
+
+test("leaderboard and profile come from the contract's rating events", async () => {
+  const s = await startServer(":memory:", 81);
+  const p = new Player(s.base, PLAYER, mulberry(6));
+  await p.call("POST", "/v1/matches", { address: PLAYER, playerRoot: p.playerRoot(), playerLeaves: p.playerLeaves(), name: "Ada<b>" });
+  s.chain.events.push(
+    { player: PLAYER, matchId: 1, rating: 1012, wins: 1, losses: 0, block: 5 },
+    { player: "0xdef", matchId: 2, rating: 980, wins: 0, losses: 1, block: 6 },
+    { player: PLAYER, matchId: 3, rating: 992, wins: 1, losses: 1, block: 7 },
+  );
+  s.chain.ratings.set(PLAYER, 992);
+  const board = (await p.call("GET", "/v1/leaderboard")).json.top;
+  assert.deepEqual(board.map((r: any) => [r.address, r.rating, r.name]), [[PLAYER, 992, "Adab"], ["0xdef", 980, null]]);
+  const me = (await p.call("GET", `/v1/players/${PLAYER}`)).json;
+  assert.deepEqual([me.rating, me.wins, me.losses, me.position], [992, 1, 1, 1]);
+  assert.deepEqual(me.history.map((h: any) => h.delta), [-20, 12]);
+  // reading the same events again changes nothing
+  for (const e of s.chain.events) s.store.applyRating(e);
+  assert.equal(s.store.history(PLAYER, 8).length, 2);
+  await s.close();
+});
+
+test("Night storm: the server picks the board, grounds Scouts in the rain, and signs a game the contract rules accept", async () => {
+  const s = await startServer(":memory:", 91);
+  let id = 100;
+  for (let g = 0; g < 12; g++) {
+    const p = new Player(s.base, PLAYER, mulberry(5000 + g));
+    p.terms = { mission: NIGHTSTORM, layout: 3, bot: g % 4 }; // the board asked for is ignored
+    await start(p, s.chain, ++id);
+    assert.equal(p.layout, 1, "Night storm is played on the Coastline lakes");
+    assert.equal(p.mission, NIGHTSTORM);
+    const winner = await p.play();
+    if (!winner) continue;
+    const m = s.store.get(p.token)!;
+    // not one move in the whole game was a slide on a rainy turn
+    m.moves.forEach(([f, t], n) => {
+      if (!raining(NIGHTSTORM, n)) return;
+      const far = Math.max(Math.abs(Math.floor(f / 8) - Math.floor(t / 8)), Math.abs((f % 8) - (t % 8)));
+      assert.equal(far, 1, `move ${n} (${f}-${t}) slid in the rain`);
+    });
+    const fin = await p.finish();
+    assert.equal(fin.status, 200, JSON.stringify(fin.json));
+    assert.equal(replay(p.army, fin.json.botArmy, m.moves, 1, NIGHTSTORM), winner);
+    assert.equal((await p.state()).json.mission, NIGHTSTORM);
+  }
+  await s.close();
+});
+
+test("Night storm: a Scout slide is refused in the rain and allowed while it is dry", () => {
+  const ctx: Ctx = { chainId: CHAIN_ID, game: GAME, botKey: BOT_KEY, rng: mulberry(3), now: () => 1_000_000, settleMargin: 120 };
+  const p = new Player("http://unused", PLAYER, mulberry(8));
+  const make = (token: string) => {
+    const m = createMatch(ctx, token, PLAYER, p.playerRoot(), p.playerLeaves(), { layout: 1, ranked: false, botId: 0, mission: NIGHTSTORM }).state;
+    bindChain(m, 1, { player: PLAYER, playerRoot: m.playerRoot, botRoot: m.botRoot, status: 0, deadline: 10 ** 9 });
+    return m;
+  };
+  // put one of the player's Scouts on an empty row so that a slide of 2 tiles exists
+  const slideFor = (m: ReturnType<typeof make>) => {
+    const scout = m.board.findIndex((c) => c?.side === 1 && p.army.ranks[c.idx] === SCOUT);
+    m.board[scout]!.rank = SCOUT; m.board[scout]!.seen = true;
+    const tile = 26; // an empty tile in the middle rows, away from both armies
+    m.board[tile] = m.board[scout]; m.board[scout] = null;
+    return [tile, tile + 2] as [number, number]; // 26 -> 28, two steps along the row
+  };
+  const dry = make("dry");
+  const [f, t] = slideFor(dry);
+  assert.doesNotThrow(() => playerMove(dry, ctx, f, t), "a slide is fine while it is dry");
+
+  const wet = make("wet");
+  for (let i = 0; i < 4; i++) wet.moves.push([0, 1]); // four moves played: the rain has started
+  const [wf, wt] = slideFor(wet);
+  assert.throws(() => playerMove(wet, ctx, wf, wt), /illegal move/);
+  assert.doesNotThrow(() => playerMove(wet, ctx, wf, wf + 1), "one step is fine in the rain");
+});
+
+test("missions the chain cannot play yet are refused", async () => {
+  const s = await startServer(":memory:", 92);
+  const p = new Player(s.base, PLAYER, mulberry(9));
+  for (const mission of [5, 7, -1, "constructor", "1", 1.5]) {
+    const r = await p.call("POST", "/v1/matches", { address: PLAYER, playerRoot: p.playerRoot(), playerLeaves: p.playerLeaves(), mission });
+    assert.equal(r.status, 400, `mission ${mission}`);
+  }
+  // a ranked match is always Coastline, whatever is asked
+  const r = await p.call("POST", "/v1/matches", { address: PLAYER, playerRoot: p.playerRoot(), playerLeaves: p.playerLeaves(), ranked: true, mission: NIGHTSTORM });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.mission, 0);
+  await s.close();
+});
+
+test("Rail yard: the server scores the tower like the contract and signs a game it accepts", async () => {
+  const s = await startServer(":memory:", 95);
+  let id = 200, byControl = 0, byHq = 0;
+  for (let g = 0; g < 16; g++) {
+    const p = new Player(s.base, PLAYER, mulberry(7000 + g));
+    p.terms = { mission: RAILYARD, layout: 3, bot: g % 4 }; // the board asked for is ignored
+    await start(p, s.chain, ++id);
+    assert.equal(p.layout, 1, "Rail yard is played on the Coastline lakes");
+    assert.equal(p.mission, RAILYARD);
+    const winner = await p.play();
+    if (!winner) continue;
+    const m = s.store.get(p.token)!;
+    if (p.reason === "Tower control") {
+      byControl++;
+      assert.equal(p.holds[winner], 5, "the winner has exactly 5 Control");
+      assert.ok(p.holds[3 - winner]! < 5, "the loser has fewer");
+      assert.deepEqual(m.control, p.holds);
+    } else byHq++;
+    const fin = await p.finish();
+    assert.equal(fin.status, 200, JSON.stringify(fin.json));
+    assert.equal(replay(p.army, fin.json.botArmy, m.moves, 1, RAILYARD), winner);
+    // the same game is not over under Coastline rules, unless the HQ fell
+    if (p.reason === "Tower control") assert.throws(() => replay(p.army, fin.json.botArmy, m.moves, 1, 0), /game not finished/);
+  }
+  assert.ok(byControl > 0, `no game ended on Control (HQ: ${byHq})`);
+  await s.close();
+});
+
+test("Rail yard: nothing scores outside the Rail yard", async () => {
+  const s = await startServer(":memory:", 96);
+  for (const mission of [0, NIGHTSTORM]) {
+    const p = new Player(s.base, PLAYER, mulberry(77));
+    p.terms = { mission };
+    await start(p, s.chain, 300 + mission);
+    await p.play();
+    assert.deepEqual(p.holds, [0, 0, 0]);
+    assert.notEqual(p.reason, "Tower control");
+  }
+  await s.close();
+});
+
+test("Enemy command: depots never move, two wrecked wins, and the contract rules agree", async () => {
+  const s = await startServer(":memory:", 97);
+  let id = 400, byDepots = 0;
+  for (let g = 0; g < 16; g++) {
+    const p = new Player(s.base, PLAYER, mulberry(9000 + g));
+    p.terms = { mission: ENEMYCOMMAND, layout: 3, bot: g % 4 }; // the board asked for is ignored
+    await start(p, s.chain, ++id);
+    assert.equal(p.layout, 1, "Enemy command is played on the Coastline lakes");
+    assert.equal(p.mission, ENEMYCOMMAND);
+    const depotTiles = () => s.store.get(p.token)!.board.flatMap((c, t) => (c?.depot ? [t] : []));
+    assert.equal(depotTiles().length, 3, "three depots at the start");
+    p.aim = depotTiles;
+    const winner = await p.play();
+    if (!winner) continue;
+    const m = s.store.get(p.token)!;
+    // which pieces were depots, by army index: none of them ever moved, and the player was never told
+    const depots = new Set(m.board.flatMap((c) => (c?.depot ? [c.idx] : [])));
+    assert.ok(!p.raw.join("\n").includes("depot"), "the server never says which Scouts are depots");
+    const fin = await p.finish();
+    assert.equal(fin.status, 200, JSON.stringify(fin.json));
+    const bot: Army = fin.json.botArmy;
+    assert.equal(replay(p.army, bot, m.moves, 1, ENEMYCOMMAND), winner);
+    // the depots are the bot's first three Scouts, by index
+    const firstThree = bot.ranks.flatMap((r, i) => (r === SCOUT ? [i] : [])).slice(0, 3);
+    if (depots.size === 3) assert.deepEqual([...depots].sort((a, b) => a - b), firstThree);
+    if (p.reason === "Depots wrecked") {
+      byDepots++;
+      assert.equal(winner, 1);
+      assert.equal(m.wrecked, 2);
+      assert.equal(p.wrecked, 2);
+      // the same game is not over under Coastline rules
+      assert.throws(() => replay(p.army, bot, m.moves, 1, 0), /game not finished/);
+    }
+  }
+  assert.ok(byDepots > 0, "no game ended on the depots");
+  await s.close();
+});
+
+test("Enemy command: a depot has no legal moves, any other Scout does", () => {
+  const b: Board = Array(48).fill(null);
+  b[20] = { side: 2, rank: SCOUT, kills: 0, depot: true };
+  b[21] = { side: 2, rank: SCOUT, kills: 0 };
+  const from = (t: number) => legalMoves(b, 2, 1).filter(([f]) => f === t).length;
+  assert.equal(from(20), 0, "the depot stays put");
+  assert.ok(from(21) > 0, "another Scout moves");
+  assert.equal(legalMoves(b, 1, 1).length, 0);
+});
+
+test("Extraction: the General on the line wins, the General lost loses, and the contract rules agree", async () => {
+  const s = await startServer(":memory:", 98);
+  let id = 500, line = 0, lost = 0;
+  for (let g = 0; g < 20; g++) {
+    const p = new Player(s.base, PLAYER, mulberry(11000 + g));
+    p.terms = { mission: EXTRACTION, layout: 3, bot: g % 4 }; // the board asked for is ignored
+    p.escort = g % 2 === 0; // the others leave the General to fend for himself
+    await start(p, s.chain, ++id);
+    assert.equal(p.layout, 1, "Extraction is played on the Coastline lakes");
+    assert.equal(p.mission, EXTRACTION);
+    const winner = await p.play();
+    if (!winner) continue;
+    const m = s.store.get(p.token)!;
+    const fin = await p.finish();
+    assert.equal(fin.status, 200, JSON.stringify(fin.json));
+    assert.equal(replay(p.army, fin.json.botArmy, m.moves, 1, EXTRACTION), winner);
+    if (p.reason === "The General reached the line") {
+      line++;
+      assert.equal(winner, 1);
+      assert.throws(() => replay(p.army, fin.json.botArmy, m.moves, 1, 0), /game not finished/);
+    } else if (p.reason === "The General was lost") {
+      lost++;
+      assert.equal(winner, 2);
+    }
+  }
+  assert.ok(line > 0, "no game ended with the General on the line");
+  assert.ok(lost > 0, "no game ended with the General lost");
+  await s.close();
+});
+
+test("Extraction: a General that is not the first one is never signed", async () => {
+  const s = await startServer(":memory:", 99);
+  const p = new Player(s.base, PLAYER, mulberry(12));
+  // name a Scout instead of the first General
+  p.terms = { mission: EXTRACTION, vip: p.army.ranks.indexOf(SCOUT) };
+  await start(p, s.chain, 600);
+  const winner = await p.play();
+  assert.ok(winner, "the game ended");
+  const fin = await p.finish();
+  assert.equal(fin.status, 409);
+  assert.match(fin.json.error, /first General/);
+  await s.close();
+});
+
+test("Extraction needs the General named, and only a real index", async () => {
+  const s = await startServer(":memory:", 100);
+  const p = new Player(s.base, PLAYER, mulberry(13));
+  const body = { address: PLAYER, playerRoot: p.playerRoot(), playerLeaves: p.playerLeaves(), mission: EXTRACTION };
+  for (const vip of [undefined, 16, -1, 1.5, "3"]) {
+    const r = await p.call("POST", "/v1/matches", { ...body, ...(vip === undefined ? {} : { vip }) });
+    assert.equal(r.status, 400, `vip ${String(vip)}`);
+  }
+  const ok = await p.call("POST", "/v1/matches", { ...body, vip: p.army.ranks.indexOf(8) });
+  assert.equal(ok.status, 201);
+  await s.close();
 });

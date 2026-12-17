@@ -13,6 +13,21 @@ pub struct GameMatch {
     pub status: u8,
     /// Last block timestamp at which the match can still be settled.
     pub deadline: u64,
+    // Added by the upgrade. Keep new fields at the end: older matches read them as zero.
+    pub layout: u8,
+    pub ranked: bool,
+    pub bot: u8,
+    /// Which mission's rules the replay uses. Matches started before missions read as 0, Coastline.
+    /// 1 is Rail yard, 4 Night storm.
+    pub mission: u8,
+}
+
+/// Ranked results only. Unranked matches are recorded but never change this.
+#[derive(Drop, Copy, Serde, starknet::Store)]
+pub struct PlayerRating {
+    pub rating: u32,
+    pub wins: u32,
+    pub losses: u32,
 }
 
 pub const ACTIVE: u8 = 0;
@@ -29,9 +44,18 @@ pub struct Army {
 
 #[starknet::interface]
 pub trait ICipherGame<T> {
-    /// The bot signs `army_message` for its root, so a player cannot choose the bot's army.
+    /// The bot signs `army_message`, so a player cannot choose the bot's army, the board or the
+    /// terms. A ranked match must be against the bot matched to the player's rating.
     fn start_match(
-        ref self: T, player_root: felt252, bot_root: felt252, sig_r: felt252, sig_s: felt252,
+        ref self: T,
+        player_root: felt252,
+        bot_root: felt252,
+        layout: u8,
+        mission: u8,
+        ranked: bool,
+        bot: u8,
+        sig_r: felt252,
+        sig_s: felt252,
     ) -> u64;
     /// The bot signs `game_message` over the finished game. Both armies are revealed here.
     fn settle_match(
@@ -56,8 +80,20 @@ pub trait ICipherGame<T> {
     fn upgrade(ref self: T, new_class_hash: starknet::ClassHash);
     fn get_bot_key(self: @T) -> felt252;
     fn get_owner(self: @T) -> ContractAddress;
+    /// A guest account names the account that signed in afterwards. Once only; moves no rating.
+    fn link_account(ref self: T, account: ContractAddress);
+    fn get_linked(self: @T, guest: ContractAddress) -> ContractAddress;
+    fn get_rating(self: @T, player: ContractAddress) -> PlayerRating;
     fn get_match(self: @T, match_id: u64) -> GameMatch;
-    fn army_message(self: @T, player: ContractAddress, bot_root: felt252) -> felt252;
+    fn army_message(
+        self: @T,
+        player: ContractAddress,
+        bot_root: felt252,
+        layout: u8,
+        mission: u8,
+        ranked: bool,
+        bot: u8,
+    ) -> felt252;
     fn game_message(self: @T, match_id: u64, move_count: u32, moves: Span<u128>) -> felt252;
 }
 
@@ -69,13 +105,16 @@ pub mod CipherGame {
         Map, StorageMapReadAccess, StorageMapWriteAccess, StoragePointerReadAccess,
         StoragePointerWriteAccess,
     };
+    use starknet::syscalls::replace_class_syscall;
     use starknet::{
         ClassHash, ContractAddress, SyscallResultTrait, get_block_timestamp, get_caller_address,
         get_contract_address, get_tx_info,
     };
-    use starknet::syscalls::replace_class_syscall;
-    use crate::rules::{AWAY, HOME, army_root, legal_army, replay};
-    use super::{ACTIVE, Army, BOT_WON, FORFEITED, GameMatch, PLAYER_WON, VOIDED};
+    use crate::rating::{START_RATING, after_match, bot_rating, match_bot};
+    use crate::rules::{
+        AWAY, COASTLINE, HOME, LAYOUTS, army_root, legal_army, mission_supported, replay,
+    };
+    use super::{ACTIVE, Army, BOT_WON, FORFEITED, GameMatch, PLAYER_WON, PlayerRating, VOIDED};
 
     #[storage]
     struct Storage {
@@ -86,6 +125,10 @@ pub mod CipherGame {
         matches: Map<u64, GameMatch>,
         /// A bot army is revealed at settle, so its signed root must never be accepted twice.
         used_bot_roots: Map<felt252, bool>,
+        ratings: Map<ContractAddress, PlayerRating>,
+        /// Points a ranked forfeit cost, so that voiding it can give them back.
+        forfeit_cost: Map<u64, u32>,
+        linked: Map<ContractAddress, ContractAddress>,
     }
 
     #[event]
@@ -94,6 +137,27 @@ pub mod CipherGame {
         MatchStarted: MatchStarted,
         MatchFinished: MatchFinished,
         BotKeyChanged: BotKeyChanged,
+        RatingChanged: RatingChanged,
+        AccountLinked: AccountLinked,
+    }
+
+    /// The leaderboard is built from these.
+    #[derive(Drop, starknet::Event)]
+    struct RatingChanged {
+        #[key]
+        player: ContractAddress,
+        match_id: u64,
+        rating: u32,
+        wins: u32,
+        losses: u32,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    struct AccountLinked {
+        #[key]
+        guest: ContractAddress,
+        #[key]
+        account: ContractAddress,
     }
 
     #[derive(Drop, starknet::Event)]
@@ -135,12 +199,23 @@ pub mod CipherGame {
             ref self: ContractState,
             player_root: felt252,
             bot_root: felt252,
+            layout: u8,
+            mission: u8,
+            ranked: bool,
+            bot: u8,
             sig_r: felt252,
             sig_s: felt252,
         ) -> u64 {
             let player = get_caller_address();
             assert(!self.used_bot_roots.read(bot_root), 'bot army already used');
-            let message = self.army_message(player, bot_root);
+            assert(layout < LAYOUTS, 'bad layout');
+            assert(mission_supported(mission), 'bad mission');
+            assert(!ranked || mission == COASTLINE, 'ranked is Coastline');
+            bot_rating(bot); // refuses an unknown bot
+            if ranked {
+                assert(bot == match_bot(self.get_rating(player).rating), 'wrong bot for rating');
+            }
+            let message = self.army_message(player, bot_root, layout, mission, ranked, bot);
             assert(
                 check_ecdsa_signature(message, self.bot_key.read(), sig_r, sig_s), 'bad signature',
             );
@@ -151,7 +226,18 @@ pub mod CipherGame {
             self
                 .matches
                 .write(
-                    match_id, GameMatch { player, player_root, bot_root, status: ACTIVE, deadline },
+                    match_id,
+                    GameMatch {
+                        player,
+                        player_root,
+                        bot_root,
+                        status: ACTIVE,
+                        deadline,
+                        layout,
+                        ranked,
+                        bot,
+                        mission,
+                    },
                 );
             self.emit(MatchStarted { match_id, player });
             match_id
@@ -177,7 +263,9 @@ pub mod CipherGame {
             assert(
                 check_ecdsa_signature(message, self.bot_key.read(), sig_r, sig_s), 'bad signature',
             );
-            let winner = replay(player_army.ranks, bot_army.ranks, move_count, moves);
+            let winner = replay(
+                m.layout, m.mission, player_army.ranks, bot_army.ranks, move_count, moves,
+            );
             let status = if winner == HOME {
                 PLAYER_WON
             } else {
@@ -227,16 +315,44 @@ pub mod CipherGame {
             self.owner.read()
         }
 
+        fn link_account(ref self: ContractState, account: ContractAddress) {
+            let guest = get_caller_address();
+            assert(account.into() != 0_felt252 && account != guest, 'bad account');
+            assert(self.linked.read(guest).into() == 0_felt252, 'already linked');
+            self.linked.write(guest, account);
+            self.emit(AccountLinked { guest, account });
+        }
+
+        fn get_linked(self: @ContractState, guest: ContractAddress) -> ContractAddress {
+            self.linked.read(guest)
+        }
+
+        fn get_rating(self: @ContractState, player: ContractAddress) -> PlayerRating {
+            let r = self.ratings.read(player);
+            // never played: storage is all zero
+            if r.wins == 0 && r.losses == 0 {
+                PlayerRating { rating: START_RATING, wins: 0, losses: 0 }
+            } else {
+                r
+            }
+        }
+
         fn get_match(self: @ContractState, match_id: u64) -> GameMatch {
             self.matches.read(match_id)
         }
 
         fn army_message(
-            self: @ContractState, player: ContractAddress, bot_root: felt252,
+            self: @ContractState,
+            player: ContractAddress,
+            bot_root: felt252,
+            layout: u8,
+            mission: u8,
+            ranked: bool,
+            bot: u8,
         ) -> felt252 {
             let data = array![
                 'CIPHER_ARMY', get_tx_info().unbox().chain_id, get_contract_address().into(),
-                player.into(), bot_root,
+                player.into(), bot_root, layout.into(), mission.into(), ranked.into(), bot.into(),
             ];
             poseidon_hash_span(data.span())
         }
@@ -272,9 +388,48 @@ pub mod CipherGame {
         }
 
         fn finish(ref self: ContractState, match_id: u64, mut m: GameMatch, status: u8) {
+            if m.ranked {
+                self.rate(match_id, m, status);
+            }
             m.status = status;
             self.matches.write(match_id, m);
             self.emit(MatchFinished { match_id, status });
+        }
+
+        /// `m.status` is still the old status here.
+        fn rate(ref self: ContractState, match_id: u64, m: GameMatch, status: u8) {
+            let mut r = Impl::get_rating(@self, m.player);
+            if status == VOIDED {
+                if m.status != FORFEITED {
+                    return; // an open match never cost anything
+                }
+                r.rating += self.forfeit_cost.read(match_id);
+                r.losses -= 1;
+                // back to a clean record reads as the start rating again
+            } else {
+                let before = r.rating;
+                let won = status == PLAYER_WON;
+                r.rating = after_match(before, bot_rating(m.bot), won);
+                if won {
+                    r.wins += 1;
+                } else {
+                    r.losses += 1;
+                }
+                if status == FORFEITED {
+                    self.forfeit_cost.write(match_id, before - r.rating);
+                }
+            }
+            self.ratings.write(m.player, r);
+            self
+                .emit(
+                    RatingChanged {
+                        player: m.player,
+                        match_id,
+                        rating: r.rating,
+                        wins: r.wins,
+                        losses: r.losses,
+                    },
+                );
         }
     }
 

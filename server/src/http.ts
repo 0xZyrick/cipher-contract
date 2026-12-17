@@ -1,7 +1,11 @@
 // HTTP API. Creating a match needs a Privy login (when switched on); after that the match token (a random secret) is the credential.
 //
-//   POST /v1/matches              { address, playerRoot, playerLeaves[16] } -> { token, botRoot, botLeaves, signature }
-//                                 needs `Authorization: Bearer <Privy access token>` when login is switched on
+//   POST /v1/matches              { address, playerRoot, playerLeaves[16], ranked?, layout?, mission?, bot?, guest? }
+//                                 mission 1 = Rail yard, 2 = Enemy command, 3 = Extraction (also needs vip: the index 0..15 of
+//                                 your first General), 4 = Night storm (unranked; the server picks the board)
+//                                 -> { token, layout, mission, ranked, bot, botRoot, botLeaves, signature }
+//                                 needs `Authorization: Bearer <Privy access token>` when login is switched on,
+//                                 except `guest: true` (unranked only, rate limited)
 //   POST /v1/matches/:t/started   { matchId }            after start_match is confirmed onchain
 //   GET  /v1/matches/:t                                  public state (hidden ranks never included)
 //   POST /v1/matches/:t/move      { from, to, reveal? }  reveal = { index, rank, salt } of the moving piece
@@ -10,13 +14,15 @@
 //   POST /v1/matches/:t/finish    { army }               -> settle_match calldata, signed by the bot
 import { randomBytes } from "node:crypto";
 import http from "node:http";
-import { bindChain, createMatch, finish, playerMove, playerPinned, playerReveal, publicView } from "./match.js";
+import { MISSION_LAYOUT, RANKED_LAYOUT, isMission, bindChain, createMatch, matchBot, finish, playerMove, playerPinned, playerReveal, publicView } from "./match.js";
+import { COASTLINE } from "../../reference/engine.js";
 import type { Auth } from "./auth.js";
 import type { Chain } from "./chain.js";
 import type { Store } from "./store.js";
+import { boardSyncer } from "./board.js";
 import { ApiError, type Ctx, type MatchState, type Outcome } from "./types.js";
 
-export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[]; /** Absent: anyone may create a match (local tests only). */ auth?: Auth }
+export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[]; /** Absent: anyone may create a match (local tests only). */ auth?: Auth; /** Caps on matches created without a login. Every one costs sponsored gas. */ guestLimits?: { perHour: number; perDay: number }; /** Behind a reverse proxy: read the caller's address from x-forwarded-for. */ trustProxy?: boolean }
 
 const MAX_BODY = 64 * 1024;
 
@@ -32,7 +38,24 @@ async function readJson(req: http.IncomingMessage): Promise<any> {
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw new ApiError(400, "body is not JSON"); }
 }
 
-export function createHandler({ store, chain, ctx, corsOrigins, auth }: Deps): http.RequestListener {
+export function createHandler({ store, chain, ctx, corsOrigins, auth, guestLimits = { perHour: 5, perDay: 500 }, trustProxy = false }: Deps): http.RequestListener {
+  const sync = boardSyncer(store, chain);
+  const address = (a: string | null) => {
+    if (!a || !/^0x[0-9a-fA-F]{1,64}$/.test(a)) return null;
+    return "0x" + BigInt(a).toString(16);
+  };
+  // In memory: a restart resets the counts.
+  let guestLog: { ip: string; at: number }[] = [];
+  const admitGuest = (req: http.IncomingMessage) => {
+    const forwarded = trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",").pop()!.trim() : "";
+    const ip = forwarded || req.socket.remoteAddress || "?";
+    const now = ctx.now();
+    guestLog = guestLog.filter((g) => now - g.at < 86400);
+    if (guestLog.length >= guestLimits.perDay || guestLog.filter((g) => g.ip === ip && now - g.at < 3600).length >= guestLimits.perHour) {
+      throw new ApiError(429, "too many guest matches, sign in to keep playing");
+    }
+    guestLog.push({ ip, at: now });
+  };
   const send = (res: http.ServerResponse, status: number, body: unknown) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
@@ -60,19 +83,47 @@ export function createHandler({ store, chain, ctx, corsOrigins, auth }: Deps): h
     try {
       const path = new URL(req.url ?? "/", "http://x").pathname;
       if (req.method === "GET" && path === "/health") return send(res, 200, { ok: true });
+      if (req.method === "GET" && path === "/v1/leaderboard") {
+        await sync();
+        return send(res, 200, { top: store.top(50) });
+      }
+      const who = /^\/v1\/players\/(0x[0-9a-fA-F]{1,64})$/.exec(path);
+      if (req.method === "GET" && who) {
+        await sync();
+        const a = address(who[1]!)!;
+        // the rating comes straight from the contract, so it is current even before the next sync
+        const r = await chain.getRating(a);
+        const record = store.top(1_000_000).find((p) => p.address === a);
+        return send(res, 200, { address: a, rating: r, wins: record?.wins ?? 0, losses: record?.losses ?? 0, position: store.countAbove(r) + 1, history: store.history(a, 8) });
+      }
       if (req.method === "POST" && path === "/v1/matches") {
         const b = await readJson(req);
+        const ranked = b.ranked === true;
         let userId: string | null = null;
         if (auth) {
           const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
-          if (!bearer) throw new ApiError(401, "sign in first");
-          try { userId = await auth.verify(bearer); } catch { throw new ApiError(401, "login expired or invalid, sign in again"); }
+          if (bearer) {
+            try { userId = await auth.verify(bearer); } catch { throw new ApiError(401, "login expired or invalid, sign in again"); }
+          } else if (b.guest !== true || ranked) {
+            throw new ApiError(401, "sign in first");
+          }
         }
+        // Ranked terms are ours to decide, from the rating onchain. Unranked players may pick a board and a bot.
+        if (b.mission !== undefined && !isMission(b.mission)) throw new ApiError(400, "that mission is not played onchain yet");
+        const terms = ranked
+          ? { ranked, layout: RANKED_LAYOUT, botId: matchBot(await chain.getRating(String(b.address))) }
+          : typeof b.mission === "number" && b.mission !== COASTLINE
+            ? { ranked, layout: MISSION_LAYOUT[b.mission]!, botId: b.bot ?? 0, mission: b.mission, vip: b.vip }
+            : { ranked, layout: b.layout ?? 0, botId: b.bot ?? 0 };
         const token = randomBytes(24).toString("hex");
-        const { state, botRoot, botLeaves, signature } = createMatch(ctx, token, b.address, b.playerRoot, b.playerLeaves);
+        const { state, botRoot, botLeaves, signature } = createMatch(ctx, token, b.address, b.playerRoot, b.playerLeaves, terms);
         if (userId && !store.bindOwner(userId, state.address)) throw new ApiError(403, "this login belongs to a different Cipher account");
+        if (auth && !userId) admitGuest(req);
         store.put(state);
-        return send(res, 201, { token, botRoot, botLeaves, signature, chainId: ctx.chainId, game: ctx.game });
+        // names are shown on the leaderboard: signed-in players only, plain characters, short
+        const name = typeof b.name === "string" ? b.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 10) : "";
+        if (name && (userId || !auth) && b.guest !== true) store.setName(state.address, name);
+        return send(res, 201, { token, layout: terms.layout, mission: terms.mission ?? 0, ranked, bot: terms.botId, botRoot, botLeaves, signature, chainId: ctx.chainId, game: ctx.game });
       }
       const r = /^\/v1\/matches\/([0-9a-f]{48})(?:\/(started|move|reveal|pinned|finish))?$/.exec(path);
       if (!r) throw new ApiError(404, "not found");

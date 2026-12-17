@@ -33,7 +33,7 @@ const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 const startOnchain = async (p: Player) => {
   const c = await p.create();
-  const receipt = await send(playerAcct, provider, game, "start_match", [p.playerRoot(), c.botRoot, c.signature.r, c.signature.s]);
+  const receipt = await send(playerAcct, provider, game, "start_match", [p.playerRoot(), c.botRoot, c.layout, c.mission ?? 0, c.ranked ? 1 : 0, c.bot, c.signature.r, c.signature.s]);
   const id = startedId(receipt, game);
   assert.equal((await p.started(id)).status, 200);
   return id;
@@ -54,6 +54,41 @@ for (let g = 1; g <= 8; g++) {
   console.log(`game ${g}: match ${id}, ${fin.json.moveCount} moves, ${winner === 1 ? "player" : "bot"} won, settled onchain (L2 gas ${Number(receipt.execution_resources.l2_gas).toLocaleString("en-US")})`);
 }
 assert.ok(results.player > 0 && results.bot > 0, "expected both outcomes");
+
+// Night storm: Scouts are grounded in the rain, and the contract must agree with the server on every move
+for (let g = 1; g <= 6; g++) {
+  const p = new Player(base, playerAcct.address, mulberry(3000 + g));
+  p.terms = { mission: 4, bot: g % 4 };
+  const id = await startOnchain(p);
+  const onchainMatch = await getMatch(provider, game, id);
+  assert.deepEqual([onchainMatch.layout, onchainMatch.mission], [1, 4]);
+  const winner = await p.play();
+  assert.ok(winner > 0, "game stalled");
+  const fin = await p.finish();
+  assert.equal(fin.status, 200, JSON.stringify(fin.json));
+  await send(playerAcct, provider, game, "settle_match", fin.json.calldata);
+  assert.equal((await getMatch(provider, game, id)).status, winner, "the contract and the server disagree on a Night storm game");
+  console.log(`night storm ${g}: match ${id}, ${fin.json.moveCount} moves, ${winner === 1 ? "player" : "bot"} won, settled onchain`);
+}
+
+// Rail yard: Control from the tower decides most games, and the contract must score it exactly as the server does
+let control = 0;
+for (let g = 1; g <= 8; g++) {
+  const p = new Player(base, playerAcct.address, mulberry(4000 + g));
+  p.terms = { mission: 1, bot: g % 4 };
+  const id = await startOnchain(p);
+  const onchainMatch = await getMatch(provider, game, id);
+  assert.deepEqual([onchainMatch.layout, onchainMatch.mission], [1, 1]);
+  const winner = await p.play();
+  assert.ok(winner > 0, "game stalled");
+  if (p.reason === "Tower control") control++;
+  const fin = await p.finish();
+  assert.equal(fin.status, 200, JSON.stringify(fin.json));
+  await send(playerAcct, provider, game, "settle_match", fin.json.calldata);
+  assert.equal((await getMatch(provider, game, id)).status, winner, "the contract and the server disagree on a Rail yard game");
+  console.log(`rail yard ${g}: match ${id}, ${fin.json.moveCount} moves, ${winner === 1 ? "player" : "bot"} won${p.reason ? ` (${p.reason})` : ""}, settled onchain`);
+}
+assert.ok(control > 0, "no Rail yard game ended on Control");
 
 // a game that is never finished: after the deadline the server records the loss
 const lapsed = new Player(base, playerAcct.address, mulberry(9999));

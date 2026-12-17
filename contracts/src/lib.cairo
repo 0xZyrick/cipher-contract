@@ -1,4 +1,5 @@
 pub mod game;
+pub mod rating;
 pub mod rules;
 #[cfg(test)]
 mod tests;

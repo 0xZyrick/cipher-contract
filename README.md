@@ -12,7 +12,7 @@ Starknet contract work for Cipher: one match against a bot, played offchain and 
 
     npm install
     npm run gen:vectors     # TS engine decides games, Cairo must agree
-    npm test                # 36 Cairo tests
+    npm test                # 128 Cairo tests
     npm run typecheck
 
     npm run build
@@ -64,7 +64,7 @@ Not included: the SessionAccount wrapper (`execute_from_outside_v2`) that a real
 ## How a match works
 
 1. Each side hashes its 16 pieces (index, rank, salt) into one root.
-2. `start_match(player_root, bot_root, bot_signature)`. A bot root is accepted once. The deadline starts.
+2. `start_match(player_root, bot_root, layout, mission, ranked, bot, bot_signature)`. A bot root is accepted once. The deadline starts.
 3. Moves go over HTTP. The bot signs the move list as it grows.
 4. `settle_match` reveals both armies; the contract checks them and replays every move.
 
@@ -83,7 +83,15 @@ until `claim_timeout` is called, so **the match server should call it**.
 
 From `Cipher_Field_Command (1).html`, with the changes agreed since:
 
-- Board 8 wide x 6 deep. Blocked tiles 16, 23, 24, 31: both ends of the two middle rows.
+- Board 8 wide x 6 deep, with five layouts of blocked tiles:
+
+| Layout | Name | Blocked |
+|---|---|---|
+| 0 | Flanks (the original) | 16 23 24 31 |
+| 1 | Coastline, used for ranked | 18 29 |
+| 2 | Centre | 19 20 27 28 |
+| 3 | Narrows | 17 22 25 30 |
+| 4 | Gauntlet, hardest | 16 18 21 26 29 31 |
 - Army of 16: 1 HQ, 1 Spy, 1 Marshal, 3 Generals, 3 Miners, 4 Scouts, 3 Bombs. No Decoys.
 - The HQ starts on the back row. The player moves first.
 - HQ and Bombs never move. A Bomb survives an attack unless a Miner makes it.
@@ -91,12 +99,44 @@ From `Cipher_Field_Command (1).html`, with the changes agreed since:
 - A clash leaves its survivor a chevron (+0.5). A Scout with two kills also moves diagonally.
 - A side with no legal move loses.
 
+**Missions.** `mission` is signed with the terms and stored with the match: 0 Coastline, 1 Rail yard, 2 Enemy command, 3 Extraction, 4 Night storm. Any other number is
+refused (`bad mission`), and ranked is Coastline only. **Night storm** is the same game, played on
+layout 1, with rain on two rounds in four: a round is one move by each side, so moves 0-3 are dry, 4-7 rainy, 8-11 dry and
+so on (`raining` in `rules.cairo`). While it rains a Scout moves one step, straight, or diagonal once it has two kills. The
+replay checks that on every move. Matches started before missions read as Coastline.
+
+**Rail yard** is played on layout 1. The radio tower is the centre 2x2 (tiles 19, 20, 27, 28). After each move that did not
+capture the HQ, the side that moved scores one Control if it holds more tower tiles than the other side; a tie scores
+nothing. The first side to 5 wins, and capturing the HQ still wins at once. The replay keeps both counts, so a game must
+end exactly on the move that brings a side to 5, and a move after that is refused.
+
+**Enemy command** is played on layout 1. The three lowest-numbered Scouts of the away army are dug in as depots (`depot_mask`):
+they never move, so the replay refuses a move from one and a side with only depots left is pinned. A depot that does not
+survive its clash is wrecked, and the second one wins at once for its attacker (capturing the HQ still wins too). The depots
+follow from the revealed away army, so they need no extra commitment.
+
+**Extraction** is played on layout 1. The home army's lowest-numbered General is the one to escort (`vip_id`). The home side
+wins the moment that General ends its own move on the line (tiles 17 and 19 to 22; 18 is a lake) and loses the moment he
+falls in any clash. The contract works the General out from the revealed home army, so nothing extra is committed; the match
+server is told which General it is at the start so that it can end the game on time, and refuses to sign if the revealed
+army says otherwise.
+
 `reference/engine.ts` is the same rules in TypeScript, for the app and the bot.
+
+## Rating
+
+Only ranked matches change it (start 1000, K 32, same integer rule as the front end). Forfeits and timeouts count as
+losses; voiding a ranked forfeit returns the points. The bot is fixed by the player's rating: Garrison 900, Fortress
+1100, Blitz 1300, Shadow 1500. Bot wins cannot lift a rating above 1600 (`BOT_CAP` in `rating.cairo`).
+Read it with `get_rating`; build the leaderboard from `RatingChanged` events. A guest calls `link_account` once.
+
+**Upgrading from the earlier `start_match`:** it gains a `mission` argument after `layout`, so the signed message changes. Release the contract, server and front end together; selectors are unchanged, so the gas gateway and session-key allowlists need no edit. Older notes: from the four-argument one, release the contract, server and front end together. Matches
+already open still settle. Everyone starts at 1000 onchain.
 
 ## Not built
 
 - **A trustless dispute for a silent bot.** A player who has won depends on the server to sign before the
   deadline. For now the owner can `void_match`, which removes the loss but does not award a win.
 - **Changing the owner.** The owner is fixed at deploy.
-- Tactical Orders, the Marshal's second-kill peek (display only), the other four missions.
+- Tactical Orders and the Marshal's second-kill peek (display only).
 - The client. The match server is in `server/` (see `server/README.md`); it waits for `start_match` to be confirmed before playing, uses full-width random salts, and signs each game when it ends, so a key change needs no re-signing.

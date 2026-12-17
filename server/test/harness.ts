@@ -23,6 +23,10 @@ export class FakeChain implements Chain {
   matches = new Map<number, OnchainMatch>();
   clock = 1_000_000;
   claimed: number[] = [];
+  ratings = new Map<string, number>();
+  events: import("../src/chain.js").RatingEvent[] = [];
+  async ratingEvents(fromBlock: number) { return this.events.filter((e) => e.block >= fromBlock); }
+  async getRating(player: string) { return this.ratings.get(player) ?? 1000; }
   async getMatch(id: number) { return this.matches.get(id) ?? { player: "0x0", playerRoot: "0x0", botRoot: "0x0", status: 0, deadline: 0 }; }
   async now() { return this.clock; }
   async claimTimeout(id: number) { this.claimed.push(id); this.matches.get(id)!.status = 3; return "0xtx"; }

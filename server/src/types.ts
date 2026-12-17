@@ -29,11 +29,23 @@ export interface MatchState {
   pending: { from: number; to: number } | null;
   winner: 0 | Side;
   playerArmy: Army | null;
+  /** Signed with the bot army. Absent on matches saved before layouts: all zero / false. */
+  layout?: number;
+  ranked?: boolean;
+  botId?: number;
+  /** Which mission's rules apply (0 Coastline, 1 Rail yard, 2 Enemy command, 3 Extraction, 4 Night storm). Absent on older matches: Coastline. */
+  mission?: number;
+  /** Extraction: the index of the player's first General, claimed at the start and checked when the army is revealed. */
+  vip?: number;
+  /** Enemy command: depots wrecked so far. */
+  wrecked?: number;
+  /** Rail yard Control points, indexed by side (index 0 unused). */
+  control?: number[];
 }
 
 export interface Ev { type: string; [k: string]: unknown }
 export interface Reveal { index: number; rank: number; salt: string }
-export interface Outcome { events: Ev[]; pending: { from: number; to: number } | null; over: { winner: Side } | null; stalled?: boolean }
+export interface Outcome { events: Ev[]; pending: { from: number; to: number } | null; over: { winner: Side; reason?: string } | null; stalled?: boolean }
 
 export interface Ctx {
   chainId: string;

@@ -1,7 +1,7 @@
 // A test player that speaks the server's HTTP protocol the way the real client will: it commits to its army,
 // verifies the bot's reveals against the bot's committed leaves, answers bot attacks with reveals, and settles.
 import { randomBytes } from "node:crypto";
-import { ARMY, COLS, HQ, PIECES, apply, armyRoot, legalMoves, onBackRow, poseidon, startTile, type Army, type Board, type Move } from "../../reference/engine.js";
+import { ARMY, COLS, ENEMYCOMMAND, EXTRACTION, EXT_BAND, HQ, PIECES, RAILYARD, TOWER, apply, armyRoot, legalMoves, onBackRow, poseidon, raining, startTile, vipIndex, type Army, type Board, type Move } from "../../reference/engine.js";
 
 export const hx = (x: string | number | bigint) => "0x" + BigInt(x).toString(16);
 export const leaf = (i: number, rank: number, salt: string) => hx(poseidon([i, rank, salt]));
@@ -21,6 +21,18 @@ export class Player {
   mirror: (MCell | null)[] = Array(48).fill(null);
   revealed = new Set<number>();
   token = "";
+  layout = 0;
+  mission = 0;
+  terms: { ranked?: boolean; layout?: number; bot?: number; mission?: number; vip?: number } = {};
+  /** Enemy command: the tiles to attack. Test-only knowledge: a real player has to find the depots by watching which Scouts never move. */
+  aim: (() => number[]) | null = null;
+  /** Enemy command: depots wrecked, as the server reported. */
+  wrecked = 0;
+  /** Extraction: escort the named General to the line. Off, it plays like any other piece and may be lost. */
+  escort = true;
+  /** Rail yard: tower points the server reported, by side, and why the game ended. */
+  holds = [0, 0, 0];
+  reason = "";
   botRoot = "";
   botLeaves: string[] = [];
   botSeen = new Map<number, { rank: number; salt: string }>();
@@ -45,9 +57,9 @@ export class Player {
     return { status: res.status, json: JSON.parse(text) as any };
   }
   async create() {
-    const r = await this.call("POST", "/v1/matches", { address: this.address, playerRoot: this.playerRoot(), playerLeaves: this.playerLeaves() });
+    const r = await this.call("POST", "/v1/matches", { address: this.address, playerRoot: this.playerRoot(), playerLeaves: this.playerLeaves(), ...(this.terms.mission === EXTRACTION ? { vip: vipIndex(this.army.ranks) } : {}), ...this.terms });
     if (r.status !== 201) throw new Error(`create failed: ${JSON.stringify(r.json)}`);
-    this.token = r.json.token; this.botRoot = r.json.botRoot; this.botLeaves = r.json.botLeaves;
+    this.token = r.json.token; this.layout = r.json.layout; this.mission = r.json.mission ?? 0; this.botRoot = r.json.botRoot; this.botLeaves = r.json.botLeaves;
     if (hx(poseidon(this.botLeaves)) !== hx(this.botRoot)) throw new Error("bot leaves do not hash to the bot root");
     return r.json;
   }
@@ -58,6 +70,8 @@ export class Player {
   /** Applies the server's events to the player's own picture of the board. */
   absorb(events: any[]) {
     for (const e of events) {
+      if (e.type === "hold") this.holds[e.by] = e.control;
+      if (e.type === "wreck") this.wrecked = e.wrecked;
       if (e.type === "move") {
         if (e.piece) this.learn(e.piece);
         apply(this.mirror as Board, [e.from, e.to]);
@@ -78,8 +92,37 @@ export class Player {
   }
 
   choose(): Move | null {
-    const legal = legalMoves(this.mirror as Board, 1);
+    let legal = legalMoves(this.mirror as Board, 1, this.layout, raining(this.mission, this.moves.length));
     if (!legal.length) return null;
+    if (this.mission === RAILYARD && this.rng() < 0.85) {
+      // make for the tower, as a Rail yard player would
+      const dist = (t: number) => Math.min(...TOWER.map((w) => Math.abs(Math.floor(t / COLS) - Math.floor(w / COLS)) + Math.abs((t % COLS) - (w % COLS))));
+      const onto = legal.filter(([, t]) => TOWER.includes(t) && !this.mirror[t]);
+      const closer = legal.filter(([f, t]) => dist(t) < dist(f));
+      legal = onto.length ? onto : closer.length ? closer : legal;
+    }
+    const manhattan = (x: number, y: number) => Math.abs(Math.floor(x / COLS) - Math.floor(y / COLS)) + Math.abs((x % COLS) - (y % COLS));
+    if (this.mission === ENEMYCOMMAND && this.aim && this.rng() < 0.85) {
+      // go for the depots with a piece that beats a Scout
+      const targets = this.aim();
+      if (targets.length) {
+        const dist = (t: number) => Math.min(...targets.map((w) => manhattan(t, w)));
+        const strong = legal.filter(([f]) => this.mirror[f]!.rank >= 2);
+        const hit = strong.filter(([, t]) => targets.includes(t));
+        const closer = strong.filter(([f, t]) => dist(t) < dist(f));
+        legal = hit.length ? hit : closer.length ? closer : legal;
+      }
+    }
+    if (this.mission === EXTRACTION && this.escort && this.rng() < 0.85) {
+      // escort the General named at the start to the line
+      const claimed = this.terms.vip ?? vipIndex(this.army.ranks);
+      const vip = this.mirror.findIndex((c) => c?.side === 1 && c.idx === claimed);
+      const dist = (t: number) => Math.min(...EXT_BAND.map((w) => manhattan(t, w)));
+      const mine = legal.filter(([f]) => f === vip);
+      const onto = mine.filter(([, t]) => EXT_BAND.includes(t));
+      const closer = mine.filter(([f, t]) => dist(t) < dist(f));
+      legal = onto.length ? onto : closer.length ? closer : legal;
+    }
     let best = legal[0]!, score = -Infinity;
     for (const [f, t] of legal) {
       const a = this.mirror[f]!, d = this.mirror[t];
@@ -119,7 +162,7 @@ export class Player {
         return r.json.over.winner;
       }
       const r = await this.step(mv);
-      if (r.over) return r.over.winner;
+      if (r.over) { this.reason = r.over.reason ?? ""; return r.over.winner; }
       if (r.stalled) return 0;
     }
     throw new Error("game did not end");

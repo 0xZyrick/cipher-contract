@@ -16,11 +16,11 @@ const value = (r: number) => (r === HQ || r === BOMB ? 0 : r);
 const row = (i: number) => Math.floor(i / COLS);
 
 /** The bot is side 2. Returns its best move, or null if it has none. */
-export function think(board: (Cell | null)[], rng: () => number, profile: Profile = "garrison"): Move | null {
+export function think(board: (Cell | null)[], rng: () => number, profile: Profile = "garrison", layout = 0, grounded = false): Move | null {
   const P = PROFILES[profile];
   let best: Move | null = null;
   let score = -Infinity;
-  for (const [from, to] of legalMoves(board as Board, 2)) {
+  for (const [from, to] of legalMoves(board as Board, 2, layout, grounded)) {
     const p = board[from]!;
     const q = board[to];
     let sc = rng() * P.jitter + (row(to) - row(from)) * P.advance;

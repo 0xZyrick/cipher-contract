@@ -32,10 +32,10 @@ export async function send(account: Account, provider: RpcProvider, game: string
 }
 
 export async function getMatch(provider: RpcProvider, game: string, id: number) {
-  const [player, playerRoot, botRoot, status, deadline] = await provider.callContract({
+  const [player, playerRoot, botRoot, status, deadline, layout, ranked, bot, mission] = await provider.callContract({
     contractAddress: game, entrypoint: "get_match", calldata: [String(id)],
   });
-  return { player: player!, playerRoot: playerRoot!, botRoot: botRoot!, status: Number(status), deadline: Number(deadline) };
+  return { player: player!, playerRoot: playerRoot!, botRoot: botRoot!, status: Number(status), deadline: Number(deadline), layout: Number(layout), ranked: Number(ranked) === 1, bot: Number(bot), mission: Number(mission) };
 }
 
 /** The match id from the MatchStarted event: its first key after the selector. */
@@ -48,8 +48,8 @@ export function startedId(receipt: any, game: string): number {
 export async function startMatch(account: Account, provider: RpcProvider, game: string, botKey: string, g: Game) {
   const botRoot = armyRoot(g.away);
   const chainId = await provider.getChainId();
-  const s = ec.starkCurve.sign(poseidon([ARMY_TAG, chainId, game, account.address, botRoot]), botKey);
-  const receipt = await send(account, provider, game, "start_match", [armyRoot(g.home), botRoot, s.r.toString(), s.s.toString()]);
+  const s = ec.starkCurve.sign(poseidon([ARMY_TAG, chainId, game, account.address, botRoot, g.layout, g.mission ?? 0, 0, 0]), botKey);
+  const receipt = await send(account, provider, game, "start_match", [armyRoot(g.home), botRoot, g.layout, g.mission ?? 0, 0, 0, s.r.toString(), s.s.toString()]);
   return { id: startedId(receipt, game), receipt };
 }
 

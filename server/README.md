@@ -28,7 +28,7 @@ call `claim_timeout`, so lapsed matches stay open until someone else does.
 |---|---|---|
 | 1 | browser | makes 16 random salts, hashes the army: leaf i = poseidon(i, rank, salt), root = poseidon(leaves) |
 | 2 | browser -> server | `POST /v1/matches` `{address, playerRoot, playerLeaves}` -> `{token, botRoot, botLeaves, signature}`. Check poseidon(botLeaves) = botRoot |
-| 3 | player account | `start_match(playerRoot, botRoot, r, s)` onchain |
+| 3 | player account | `start_match(playerRoot, botRoot, layout, mission, ranked, bot, r, s)` onchain (use the `layout`, `mission`, `ranked` and `bot` the server answered with) |
 | 4 | browser -> server | `POST /v1/matches/:token/started` `{matchId}`. The server reads the chain and plays only if it matches |
 | 5 | loop | `POST .../move` `{from, to, reveal?}`; if the response has `pending`, `POST .../reveal` `{index, rank, salt}` |
 | 6 | browser -> server | `POST .../finish` `{army}` -> `{calldata, botArmy, signature, winner}` |
@@ -55,4 +55,10 @@ Event `spot` is the Marshal's peek (display only). No legal move: `POST .../pinn
 
 - Who is calling: the match token is the only credential. Phase 4 ties it to the login.
 - Rate limits, and a cap on open matches per address.
-- Other missions, Tactical Orders, campaign (they stay in the browser).
+- Tactical Orders and the campaign (they stay in the browser). Every mission is played here: the server picks the board. Rail yard (`mission: 1`) scores the tower, sending a `hold` event after each point and `over.reason` "Tower control" at 5. Enemy command (`mission: 2`) digs in the bot's three lowest-numbered Scouts as depots that never move, sends a `wreck` event with the count after each one falls and ends on `over.reason` "Depots wrecked"; the depots are never named to the player. Extraction (`mission: 3`) needs `vip`, the index 0 to 15 of your first General: the game ends with "The General reached the line" or "The General was lost", and `finish` refuses to sign if `vip` is not the first General of the revealed army.
+
+## Leaderboard
+
+`GET /v1/leaderboard` and `GET /v1/players/:address` are built from the contract's `RatingChanged` events. Set
+`START_BLOCK` to the block of the upgrade so a fresh database does not scan the whole chain.
+
