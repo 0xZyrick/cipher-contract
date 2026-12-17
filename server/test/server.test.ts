@@ -267,6 +267,32 @@ test("guests: unranked only, without a login, and rate limited", async () => {
   store.close();
 });
 
+test("CORS allows a configured wildcard origin", async () => {
+  const chain = new FakeChain();
+  const store = new Store(":memory:");
+  const ctx: Ctx = { chainId: CHAIN_ID, game: GAME, botKey: BOT_KEY, rng: mulberry(73), now: () => chain.clock, settleMargin: 120 };
+  const server = http.createServer(createHandler({
+    store,
+    chain,
+    ctx,
+    corsOrigins: ["*"],
+  }));
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const origin = "https://game.example";
+  const port = (server.address() as AddressInfo).port;
+
+  const preflight = await fetch(`http://127.0.0.1:${port}/v1/matches`, {
+    method: "OPTIONS",
+    headers: { origin, "access-control-request-method": "POST" },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+  assert.equal(preflight.headers.get("access-control-allow-methods"), "GET, POST, OPTIONS");
+
+  await new Promise<void>((r) => server.close(() => r()));
+  store.close();
+});
+
 test("leaderboard and profile come from the contract's rating events", async () => {
   const s = await startServer(":memory:", 81);
   const p = new Player(s.base, PLAYER, mulberry(6));

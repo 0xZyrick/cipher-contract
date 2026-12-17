@@ -72,8 +72,15 @@ export function createHandler({ store, chain, ctx, corsOrigins, auth, guestLimit
 
   return async (req, res) => {
     const origin = req.headers.origin;
-    if (origin && corsOrigins.includes(origin)) {
-      res.setHeader("access-control-allow-origin", origin);
+    const allowOrigin = origin
+      ? corsOrigins.includes("*")
+        ? "*"
+        : corsOrigins.includes(origin)
+          ? origin
+          : null
+      : null;
+    if (allowOrigin) {
+      res.setHeader("access-control-allow-origin", allowOrigin);
       res.setHeader("vary", "origin");
       res.setHeader("access-control-allow-headers", "content-type, authorization");
       res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
