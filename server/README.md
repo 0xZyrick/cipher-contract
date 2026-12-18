@@ -5,7 +5,7 @@ Plays the bot. The bot's army and AI live here, not in the browser. The server c
 only after it has replayed it with the contract's rules.
 
     npm install
-    npm run test:server      # 9 tests, 40 full games, no chain needed
+    npm run test:server      # server and multiplayer tests, no chain needed
     starknet-devnet --seed 0 # second terminal
     npm run build && npm run e2e:server   # real contract: start, play, settle, lapse, tamper
 
@@ -59,6 +59,7 @@ Event `spot` is the Marshal's peek (display only). No legal move: `POST .../pinn
 
 ## Leaderboard
 
-`GET /v1/leaderboard` and `GET /v1/players/:address` are built from the contract's `RatingChanged` events. Set
-`START_BLOCK` to the block of the upgrade so a fresh database does not scan the whole chain.
+`GET /v1/leaderboard` and `GET /v1/players/:address` are built from the contract's `RatingChanged` events. For a fresh
+database, set `START_BLOCK=19818881` (the multiplayer upgrade block) so it does not scan the whole chain. Keep the saved
+event cursor for an existing database.
 

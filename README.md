@@ -12,7 +12,7 @@ Starknet contract work for Cipher: one match against a bot, played offchain and 
 
     npm install
     npm run gen:vectors     # TS engine decides games, Cairo must agree
-    npm test                # 128 Cairo tests
+    npm test                # Cairo contract tests
     npm run typecheck
 
     npm run build

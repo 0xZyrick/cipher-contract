@@ -3,10 +3,9 @@
 Two real players, one on-chain match. Both commit an army on-chain, play off-chain by swapping signed moves, and the
 winner records the result in one transaction. The contract is the referee; the server is only a mailbox and a lobby.
 
-> **Status: written, not yet compiled.** The Cairo was written without Scarb available, so run `npm run build` and
-> `npm test` before anything else and expect to fix a few compile errors. The TypeScript protocol was run end to end
-> (40 random duels, including a save-and-resume in the middle) against a stand-in for `starknet`'s hashing and signing,
-> so the real Poseidon/ECDSA equivalence with the contract is **not** yet proven. The Cairo tests check that.
+> **Status: implemented and compiled.** The multiplayer entrypoints are part of the upgradeable `CipherGame`
+> contract. `npm run build`, `npm test` (181 Cairo tests), `npm run typecheck`, and `npm run test:server` (27 tests)
+> pass. The Cairo tests verify the contract's Poseidon/ECDSA paths; the server tests cover the relay and duel protocol.
 
 ## Decisions
 
