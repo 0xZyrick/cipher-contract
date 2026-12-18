@@ -5,6 +5,7 @@ import { ec, RpcProvider } from "starknet";
 import { privyAuth } from "./auth.js";
 import { rpcChain } from "./chain.js";
 import { createHandler, sweepOnce } from "./http.js";
+import { sweepDuels } from "./duel.js";
 import { Store } from "./store.js";
 
 const envFile = new URL("../../.env", import.meta.url);
@@ -48,3 +49,4 @@ const handler = createHandler({
 const port = Number(process.env.PORT ?? 8790);
 http.createServer(handler).listen(port, () => console.log(`cipher match server on :${port}, game ${game}${chain.claimTimeout ? "" : " (no gas account: lapsed matches will not be recorded)"}`));
 setInterval(() => sweepOnce(store, chain).then((n) => n && console.log(`recorded ${n} lapsed match(es)`)).catch(console.error), 60_000);
+setInterval(() => sweepDuels(chain).then((n) => n && console.log(`settled ${n} stalled duel(s)`)).catch(console.error), 60_000);

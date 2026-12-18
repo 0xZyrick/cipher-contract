@@ -788,3 +788,281 @@ fn the_line_is_the_middle_row_without_the_lake() {
     assert(in_band(17) && in_band(19) && in_band(20) && in_band(21) && in_band(22), 'line');
     assert(!in_band(18) && !in_band(16) && !in_band(23) && !in_band(25), 'not the line');
 }
+
+// ---------------------------------------------------------------------------------------------
+// Duels. The sample game (48 moves, layout 0) is played here as a duel: the creator has the sample
+// bot's army and plays AWAY, the joiner has the sample player's army and plays HOME. AWAY won it.
+// ---------------------------------------------------------------------------------------------
+use core::poseidon::poseidon_hash_span;
+use crate::duel::{
+    D_CREATOR_WON, D_JOINER_WON, D_VOIDED, ICipherDuelDispatcher, ICipherDuelDispatcherTrait, Piece,
+    pack_ranks, piece_ok, unpack_ranks,
+};
+use crate::rating::after_duel;
+use crate::rules::replay_duel;
+
+const CREATOR_SECRET: felt252 = 0x2222;
+const JOINER_SECRET: felt252 = 0x3333;
+
+fn joiner() -> ContractAddress {
+    0x98.try_into().unwrap()
+}
+
+fn duel_setup() -> (ICipherGameDispatcher, ICipherDuelDispatcher) {
+    let game = setup();
+    (game, ICipherDuelDispatcher { contract_address: game.contract_address })
+}
+
+fn nothing() -> Piece {
+    Piece { index: 0, rank: 0, salt: 0, leaves: array![].span() }
+}
+
+fn open_duel(duel: ICipherDuelDispatcher, layout: u8, ranked: bool, invite: felt252) -> u64 {
+    set_contract_address(player());
+    duel
+        .create_duel(
+            army_root(away_ranks(), away_salts()),
+            public_key_of(CREATOR_SECRET),
+            layout,
+            0,
+            ranked,
+            0,
+            invite,
+        )
+}
+
+fn join_duel(duel: ICipherDuelDispatcher, id: u64, secret: felt252) {
+    set_contract_address(joiner());
+    duel.join_duel(id, army_root(home_ranks(), home_salts()), public_key_of(JOINER_SECRET), secret);
+}
+
+/// The hash of the first `count` moves of a packed list, the way the players compute it.
+fn history(duel: ICipherDuelDispatcher, id: u64, moves: Span<u128>, count: u32) -> felt252 {
+    let mut h = duel.duel_start_hash(id);
+    let mut n: u32 = 0;
+    let mut word: u128 = 0;
+    while n < count {
+        if n % 10 == 0 {
+            word = *moves[n / 10];
+        }
+        let mv = word % 4096;
+        word /= 4096;
+        h = poseidon_hash_span(array![h, mv.into()].span());
+        n += 1;
+    }
+    h
+}
+
+fn who_signs(index: u32) -> felt252 {
+    if index % 2 == 0 {
+        JOINER_SECRET
+    } else {
+        CREATOR_SECRET
+    }
+}
+
+/// Settles the sample game as the two players would: each side's latest signature.
+fn settle_sample(duel: ICipherDuelDispatcher, id: u64, last_secret: felt252) {
+    let moves = sample_moves();
+    let n = SAMPLE_MOVES;
+    let h_last = history(duel, id, moves, n);
+    let h_prev = history(duel, id, moves, n - 1);
+    let (lr, ls) = sign_with(last_secret, duel.step_message(id, n, h_last));
+    let (pr, ps) = sign_with(who_signs(n - 2), duel.step_message(id, n - 1, h_prev));
+    duel.settle_duel(id, n, moves, home(), away(), lr, ls, pr, ps);
+}
+
+#[test]
+fn duel_played_and_settled() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    settle_sample(duel, id, who_signs(SAMPLE_MOVES - 1));
+    assert(duel.get_duel(id).status == D_CREATOR_WON, 'AWAY (the creator) won');
+}
+
+#[test]
+#[should_panic(expected: ('bad last signature', 'ENTRYPOINT_FAILED'))]
+fn duel_refuses_a_signature_from_the_wrong_player() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    settle_sample(duel, id, JOINER_SECRET);
+}
+
+#[test]
+fn duel_replay_is_the_bot_replay_when_nobody_cheats() {
+    let (winner, fault) = replay_duel(
+        0, 0, home_ranks(), away_ranks(), SAMPLE_MOVES, sample_moves(),
+    );
+    assert(winner == SAMPLE_WINNER && fault == 0, 'same result as replay');
+}
+
+#[test]
+fn duel_replay_names_the_first_illegal_move() {
+    // HOME's HQ is piece 9, on tile 41. It cannot move.
+    let (winner, fault) = replay_duel(0, 0, home_ranks(), away_ranks(), 1, one(41, 33));
+    assert(winner == 0 && fault == 1, 'move 0 is illegal');
+}
+
+#[test]
+fn duel_replay_of_an_unfinished_game() {
+    let (winner, fault) = replay_duel(0, 0, home_ranks(), away_ranks(), 1, sample_first());
+    assert(winner == 0 && fault == 0, 'legal but not over');
+}
+
+#[test]
+fn duel_first_move_never_comes() {
+    let (game, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    // the creator waits for HOME's first move
+    set_contract_address(player());
+    duel.challenge_duel(id, 0, 0, 0, 0, 0, 0, 0, 0, 255, nothing());
+    set_block_timestamp(START + 301);
+    duel.claim_duel_timeout(id);
+    assert(duel.get_duel(id).status == D_CREATOR_WON, 'the joiner timed out');
+    assert(game.get_rating(player()).rating == 1000, 'unranked: no rating change');
+}
+
+#[test]
+#[should_panic(expected: ('the clock is still running', 'ENTRYPOINT_FAILED'))]
+fn duel_clock_must_run_out_first() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    set_contract_address(player());
+    duel.challenge_duel(id, 0, 0, 0, 0, 0, 0, 0, 0, 255, nothing());
+    set_block_timestamp(START + 100);
+    duel.claim_duel_timeout(id);
+}
+
+#[test]
+fn duel_answer_stops_the_clock_and_moves_the_anchor() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    set_contract_address(player());
+    duel.challenge_duel(id, 0, 0, 0, 0, 0, 0, 0, 0, 255, nothing());
+    // HOME answers with the first move of the sample game
+    let moves = sample_moves();
+    let mv = *moves[0] % 4096;
+    let h1 = history(duel, id, moves, 1);
+    let (r, s) = sign_with(JOINER_SECRET, duel.step_message(id, 1, h1));
+    set_contract_address(joiner());
+    duel
+        .answer_duel(
+            id, (mv / 64).try_into().unwrap(), (mv % 64).try_into().unwrap(), r, s, nothing(),
+        );
+    let d = duel.get_duel(id);
+    assert(d.waiting_on == 0 && d.anchor_n == 1 && d.anchor_hash == h1, 'anchored');
+    // and the game still settles, because it contains the anchor
+    settle_sample(duel, id, who_signs(SAMPLE_MOVES - 1));
+    assert(duel.get_duel(id).status == D_CREATOR_WON, 'settled after a challenge');
+}
+
+#[test]
+#[should_panic(expected: ('wrong invite', 'ENTRYPOINT_FAILED'))]
+fn duel_private_needs_the_invite() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, poseidon_hash_span(array![0xfeed].span()));
+    join_duel(duel, id, 0xbad);
+}
+
+#[test]
+fn duel_private_opens_with_the_invite() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, poseidon_hash_span(array![0xfeed].span()));
+    join_duel(duel, id, 0xfeed);
+    assert(duel.get_duel(id).joiner == joiner(), 'joined');
+}
+
+#[test]
+fn duel_creator_can_cancel_and_anyone_can_expire() {
+    let (_, duel) = duel_setup();
+    let a = open_duel(duel, 0, false, 0);
+    duel.cancel_duel(a);
+    assert(duel.get_duel(a).status == D_VOIDED, 'cancelled');
+    let b = open_duel(duel, 0, false, 0);
+    set_block_timestamp(START + 86401);
+    set_contract_address(joiner());
+    duel.expire_duel(b);
+    assert(duel.get_duel(b).status == D_VOIDED, 'expired');
+}
+
+#[test]
+#[should_panic(expected: ('duel not open', 'ENTRYPOINT_FAILED'))]
+fn duel_cannot_be_joined_twice() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    join_duel(duel, id, 0);
+}
+
+#[test]
+fn duel_ranked_resignation_moves_both_ratings() {
+    let (game, duel) = duel_setup();
+    let id = open_duel(duel, 1, true, 0);
+    join_duel(duel, id, 0);
+    duel.resign_duel(id); // the joiner gives up
+    assert(duel.get_duel(id).status == D_CREATOR_WON, 'the creator won');
+    assert(game.get_rating(player()).rating == after_duel(1000, 1000, true), 'winner rating');
+    assert(game.get_rating(joiner()).rating == after_duel(1000, 1000, false), 'loser rating');
+    assert(game.get_rating(player()).wins == 1 && game.get_rating(joiner()).losses == 1, 'record');
+}
+
+#[test]
+fn duel_ratings_have_no_bot_cap() {
+    assert(after_duel(1600, 1600, true) == 1616, 'a duel win can pass the bot cap');
+}
+
+#[test]
+fn duel_proof_of_two_signatures_for_one_move_loses() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    let a = 0x111;
+    let b = 0x222;
+    let (ar, as_) = sign_with(JOINER_SECRET, duel.step_message(id, 1, a));
+    let (br, bs) = sign_with(JOINER_SECRET, duel.step_message(id, 1, b));
+    duel.prove_equivocation(id, 1, a, ar, as_, b, br, bs);
+    assert(duel.get_duel(id).status == D_CREATOR_WON, 'the joiner signed twice');
+}
+
+#[test]
+fn duel_ranks_pack_and_unpack() {
+    let ranks = home_ranks();
+    let back = unpack_ranks(pack_ranks(ranks));
+    let mut i: u32 = 0;
+    while i < 16 {
+        assert(*back[i] == *ranks[i], 'round trip');
+        i += 1;
+    }
+}
+
+#[test]
+fn duel_a_piece_is_checked_against_the_root() {
+    let ranks = home_ranks();
+    let salts = home_salts();
+    let mut leaves: Array<felt252> = array![];
+    let mut i: u32 = 0;
+    while i < 16 {
+        leaves.append(poseidon_hash_span(array![i.into(), (*ranks[i]).into(), *salts[i]].span()));
+        i += 1;
+    }
+    let root = army_root(ranks, salts);
+    let p = Piece { index: 3, rank: *ranks[3], salt: *salts[3], leaves: leaves.span() };
+    assert(piece_ok(p, root), 'a true piece');
+    let lie = Piece { index: 3, rank: 10, salt: *salts[3], leaves: leaves.span() };
+    assert(!piece_ok(lie, root), 'a false rank');
+}
+
+#[test]
+fn duel_joiner_win_reads_as_joiner_won() {
+    let (_, duel) = duel_setup();
+    let id = open_duel(duel, 0, false, 0);
+    join_duel(duel, id, 0);
+    set_contract_address(player());
+    duel.resign_duel(id);
+    assert(duel.get_duel(id).status == D_JOINER_WON, 'the creator resigned');
+}

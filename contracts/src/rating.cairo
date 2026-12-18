@@ -75,3 +75,20 @@ pub fn after_match(player: u32, bot: u32, won: bool) -> u32 {
         }
     }
 }
+
+/// The rating after a duel between two real players. Same arithmetic as against a bot, with no cap:
+/// this is where ratings above `BOT_CAP` are earned. Both sides are computed from the ratings
+/// before the match.
+pub fn after_duel(player: u32, opponent: u32, won: bool) -> u32 {
+    let e = expected_bp(player, opponent);
+    if won {
+        player + (32 * (10000 - e) + 5000) / 10000
+    } else {
+        let loss = (32 * e + 5000) / 10000;
+        if loss > player {
+            0
+        } else {
+            player - loss
+        }
+    }
+}

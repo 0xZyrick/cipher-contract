@@ -28,6 +28,9 @@ export class FakeChain implements Chain {
   async ratingEvents(fromBlock: number) { return this.events.filter((e) => e.block >= fromBlock); }
   async getRating(player: string) { return this.ratings.get(player) ?? 1000; }
   async getMatch(id: number) { return this.matches.get(id) ?? { player: "0x0", playerRoot: "0x0", botRoot: "0x0", status: 0, deadline: 0 }; }
+  duels = new Map<number, import("../src/chain.js").OnchainDuel>();
+  async getDuel(id: number) { return this.duels.get(id) ?? fakeDuel({ creator: "0x0", status: 0 }); }
+  async duelCount() { return this.duels.size; }
   async now() { return this.clock; }
   async claimTimeout(id: number) { this.claimed.push(id); this.matches.get(id)!.status = 3; return "0xtx"; }
 }
@@ -39,4 +42,13 @@ export async function startServer(dbPath = ":memory:", seed = 1, chain = new Fak
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { base, store, chain, ctx, close: async () => { await new Promise((r) => server.close(r)); store.close(); } };
+}
+
+/** Duels on the fake chain: tests write the "onchain" duel themselves. */
+export function fakeDuel(over: Partial<import("../src/chain.js").OnchainDuel> = {}): import("../src/chain.js").OnchainDuel {
+  return {
+    creator: "0x99", joiner: "0x98", creatorRoot: "0x1", joinerRoot: "0x2", creatorKey: "0x3", joinerKey: "0x4", status: 1, layout: 1, mission: 0,
+    ranked: false, ratingGap: 0, creatorRating: 1000, invite: "0x0", created: 0, deadline: 2_000_000, anchorN: 0, anchorHash: "0x0", waitingOn: 0, clockEnd: 0, demand: 255,
+    ...over,
+  };
 }

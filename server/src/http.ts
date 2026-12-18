@@ -7,6 +7,9 @@
 //                                 needs `Authorization: Bearer <Privy access token>` when login is switched on,
 //                                 except `guest: true` (unranked only, rate limited)
 //   POST /v1/matches/:t/started   { matchId }            after start_match is confirmed onchain
+//   GET  /v1/duels/open                                  public duels waiting for a second player (read from the chain)
+//   POST /v1/duels/:id/msg        { side, body }         a message for the other player (move, defend, hello, army)
+//   GET  /v1/duels/:id/msgs?after=N&wait=S               messages after N, waiting up to S seconds for one
 //   GET  /v1/matches/:t                                  public state (hidden ranks never included)
 //   POST /v1/matches/:t/move      { from, to, reveal? }  reveal = { index, rank, salt } of the moving piece
 //   POST /v1/matches/:t/reveal    { index, rank, salt }  answers a bot attack ("pending")
@@ -20,6 +23,7 @@ import type { Auth } from "./auth.js";
 import type { Chain } from "./chain.js";
 import type { Store } from "./store.js";
 import { boardSyncer } from "./board.js";
+import { duelRelay } from "./duel.js";
 import { ApiError, type Ctx, type MatchState, type Outcome } from "./types.js";
 
 export interface Deps { store: Store; chain: Chain; ctx: Ctx; corsOrigins: string[]; /** Absent: anyone may create a match (local tests only). */ auth?: Auth; /** Caps on matches created without a login. Every one costs sponsored gas. */ guestLimits?: { perHour: number; perDay: number }; /** Behind a reverse proxy: read the caller's address from x-forwarded-for. */ trustProxy?: boolean }
@@ -40,6 +44,7 @@ async function readJson(req: http.IncomingMessage): Promise<any> {
 
 export function createHandler({ store, chain, ctx, corsOrigins, auth, guestLimits = { perHour: 5, perDay: 500 }, trustProxy = false }: Deps): http.RequestListener {
   const sync = boardSyncer(store, chain);
+  const duels = duelRelay(store, chain, ctx.now);
   const address = (a: string | null) => {
     if (!a || !/^0x[0-9a-fA-F]{1,64}$/.test(a)) return null;
     return "0x" + BigInt(a).toString(16);
@@ -131,6 +136,17 @@ export function createHandler({ store, chain, ctx, corsOrigins, auth, guestLimit
         const name = typeof b.name === "string" ? b.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 10) : "";
         if (name && (userId || !auth) && b.guest !== true) store.setName(state.address, name);
         return send(res, 201, { token, layout: terms.layout, mission: terms.mission ?? 0, ranked, bot: terms.botId, botRoot, botLeaves, signature, chainId: ctx.chainId, game: ctx.game });
+      }
+      if (req.method === "GET" && path === "/v1/duels/open") return send(res, 200, { duels: await duels.open() });
+      const dm = /^\/v1\/duels\/(\d{1,12})\/(msg|msgs)$/.exec(path);
+      if (dm) {
+        const id = Number(dm[1]);
+        if (dm[2] === "msg" && req.method === "POST") { const b = await readJson(req); return send(res, 201, await duels.post(id, b.side, b.body)); }
+        if (dm[2] === "msgs" && req.method === "GET") {
+          const q = new URL(req.url ?? "/", "http://x").searchParams;
+          return send(res, 200, { messages: await duels.poll(id, Number(q.get("after") ?? 0) || 0, Number(q.get("wait") ?? 0) || 0) });
+        }
+        throw new ApiError(405, "method not allowed");
       }
       const r = /^\/v1\/matches\/([0-9a-f]{48})(?:\/(started|move|reveal|pinned|finish))?$/.exec(path);
       if (!r) throw new ApiError(404, "not found");

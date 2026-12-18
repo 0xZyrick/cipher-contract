@@ -1,3 +1,4 @@
+pub mod duel;
 pub mod game;
 pub mod rating;
 pub mod rules;

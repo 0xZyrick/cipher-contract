@@ -477,3 +477,187 @@ pub fn replay(
     }
     winner
 }
+
+// ---------------------------------------------------------------------------------------------
+// Duels: two real players. The same rules as `replay`, but an illegal move is reported instead of
+// reverting, so that a cheater loses the game instead of making it impossible to settle.
+// ---------------------------------------------------------------------------------------------
+
+/// Missions a duel can be played on. Enemy command and Extraction are one-sided by design.
+pub fn duel_mission_ok(mission: u8) -> bool {
+    mission == COASTLINE || mission == RAILYARD || mission == NIGHTSTORM
+}
+
+/// Is from -> to legal for `side` on the board as it stands? The checks `replay` asserts, as a bool.
+fn move_ok(
+    ref board: Felt252Dict<u8>,
+    layout: u8,
+    ranks: Span<u8>,
+    side: u8,
+    elite: u32,
+    grounded: bool,
+    from: u8,
+    to: u8,
+) -> bool {
+    if from >= TILES || to >= TILES || from == to || hazard(layout, to) {
+        return false;
+    }
+    let id = board.get(from.into());
+    if id == 0 || side_of(id) != side {
+        return false;
+    }
+    let rank = *ranks[(id - 1).into()];
+    if !movable(rank) {
+        return false;
+    }
+    if !shape_ok(rank, elite & pow2(id - 1) != 0, grounded, from, to) {
+        return false;
+    }
+    if rank == SCOUT && !path_clear(ref board, layout, from, to) {
+        return false;
+    }
+    let other = board.get(to.into());
+    other == 0 || side_of(other) != side
+}
+
+/// Replays a duel. Returns (winner, fault):
+///   (HOME or AWAY, 0)  the game ended on the last move,
+///   (0, n + 1)         move n (counting from 0) was illegal, so its mover lost,
+///   (0, 0)             the moves are legal but the game is not over yet.
+/// A move after the game has ended counts as illegal. Panics only on malformed input.
+pub fn replay_duel(
+    layout: u8, mission: u8, home: Span<u8>, away: Span<u8>, move_count: u32, packed: Span<u128>,
+) -> (u8, u32) {
+    assert(layout < LAYOUTS, 'bad layout');
+    assert(duel_mission_ok(mission), 'bad mission');
+    assert(move_count > 0 && move_count <= MAX_MOVES, 'bad move count');
+    assert(packed.len() == (move_count + 9) / 10, 'bad move data');
+
+    let mut all: Array<u8> = array![];
+    for r in home {
+        all.append(*r);
+    }
+    for r in away {
+        all.append(*r);
+    }
+    let ranks = all.span();
+    let mut board: Felt252Dict<u8> = Default::default();
+    let mut i: u8 = 0;
+    while i < 16 {
+        board.insert((32 + i).into(), i + 1);
+        board.insert(i.into(), i + 17);
+        i += 1;
+    }
+
+    let mut veterans: u32 = 0;
+    let mut elite: u32 = 0;
+    let mut side: u8 = HOME;
+    let mut winner: u8 = 0;
+    let mut fault: u32 = 0;
+    let mut control_home: u8 = 0;
+    let mut control_away: u8 = 0;
+    let mut n: u32 = 0;
+    let mut word: u128 = 0;
+    while n < move_count && fault == 0 {
+        if n % 10 == 0 {
+            word = *packed[n / 10];
+        }
+        let mv = word % 4096;
+        word /= 4096;
+        let from: u8 = (mv / 64).try_into().unwrap();
+        let to: u8 = (mv % 64).try_into().unwrap();
+
+        let legal = if winner != 0 {
+            false
+        } else {
+            move_ok(ref board, layout, ranks, side, elite, raining(mission, n), from, to)
+        };
+        if !legal {
+            fault = n + 1;
+        } else {
+            let id = board.get(from.into());
+            let rank = *ranks[(id - 1).into()];
+            let bit = pow2(id - 1);
+            let other = board.get(to.into());
+            if other != 0 {
+                let target = *ranks[(other - 1).into()];
+                let other_bit = pow2(other - 1);
+                // 0 = attacker falls, 1 = attacker takes the tile, 2 = both fall
+                let mut result: u8 = 1;
+                if target == HQ {
+                    winner = side;
+                } else if target == BOMB {
+                    if rank != MINER {
+                        result = 0;
+                    }
+                } else if !spy_strike(rank, target) {
+                    let att: u8 = rank * 2 + if veterans & bit != 0 {
+                        1
+                    } else {
+                        0
+                    };
+                    let def: u8 = target * 2 + if veterans & other_bit != 0 {
+                        1
+                    } else {
+                        0
+                    };
+                    if att < def {
+                        result = 0;
+                    } else if att == def {
+                        result = 2;
+                    }
+                }
+                if result != 2 {
+                    let kill = if result == 1 {
+                        bit
+                    } else {
+                        other_bit
+                    };
+                    if veterans & kill != 0 {
+                        elite = elite | kill;
+                    }
+                    veterans = veterans | kill;
+                }
+                if result == 1 {
+                    board.insert(to.into(), id);
+                } else if result == 2 {
+                    board.insert(to.into(), 0);
+                }
+            } else {
+                board.insert(to.into(), id);
+            }
+            board.insert(from.into(), 0);
+
+            // Rail yard: holding more of the tower than the other side at the end of a move scores.
+            if mission == RAILYARD && winner == 0 {
+                let rival = HOME + AWAY - side;
+                if tower_count(ref board, side) > tower_count(ref board, rival) {
+                    if side == HOME {
+                        control_home += 1;
+                        if control_home >= CONTROL_TARGET {
+                            winner = HOME;
+                        }
+                    } else {
+                        control_away += 1;
+                        if control_away >= CONTROL_TARGET {
+                            winner = AWAY;
+                        }
+                    }
+                }
+            }
+            side = HOME + AWAY - side;
+            n += 1;
+        }
+    }
+
+    if fault != 0 {
+        return (0, fault);
+    }
+    if winner == 0 {
+        if has_move(ref board, layout, ranks, side, elite, 0) {
+            return (0, 0);
+        }
+        winner = HOME + AWAY - side;
+    }
+    (winner, 0)
+}

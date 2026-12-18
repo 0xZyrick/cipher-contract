@@ -133,6 +133,10 @@ Read it with `get_rating`; build the leaderboard from `RatingChanged` events. A 
 **Upgrading from the earlier `start_match`:** it gains a `mission` argument after `layout`, so the signed message changes. Release the contract, server and front end together; selectors are unchanged, so the gas gateway and session-key allowlists need no edit. Older notes: from the four-argument one, release the contract, server and front end together. Matches
 already open still settle. Everyone starts at 1000 onchain.
 
+## Multiplayer
+
+Two real players, settled on-chain: see `docs/MULTIPLAYER.md`.
+
 ## Not built
 
 - **A trustless dispute for a silent bot.** A player who has won depends on the server to sign before the
